@@ -6,6 +6,7 @@ import {CursoDetalhe} from './pages/CursoDetalhe';
 import {Professores} from './pages/Professores';
 import {Precos} from './pages/Precos';
 import {Horarios} from './pages/Horarios';
+import {Calendario} from './pages/Calendario';
 import {ColoniaDeFerias} from './pages/ColoniaDeFerias';
 import {CoworkingArtistico} from './pages/CoworkingArtistico';
 import {InCompany} from './pages/InCompany';
@@ -87,6 +88,7 @@ export const routes: RouteRecord[] = [
       {path: 'professores', element: <Professores />},
       {path: 'precos', element: <Precos />},
       {path: 'horarios', element: <Horarios />},
+      {path: 'calendario', element: <Calendario />},
       {path: 'colonia-de-ferias', element: <ColoniaDeFerias />},
       {path: 'coworking-artistico', element: <CoworkingArtistico />},
       {path: 'in-company', element: <InCompany />},

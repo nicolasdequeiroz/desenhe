@@ -5,6 +5,7 @@ import {Guestbook} from './Guestbook';
 const EXPLORAR_LINKS = [
   {label: 'Cursos', to: '/cursos'},
   {label: 'Horários', to: '/horarios'},
+  {label: 'Calendário 2027', to: '/calendario'},
   {label: 'Preços', to: '/precos'},
   {label: 'Professores', to: '/professores'},
   {label: 'Sobre', to: '/sobre'},

@@ -60,6 +60,11 @@
      que o laranja, para o tom corporativo da linha. */
   --color-corporate: var(--brand-cafe);
 
+  /* Colônias de férias no calendário de aulas (/calendario): faixa no pé
+     dos dias. Amarelo (verão) e Turquesa (inverno) da Central da Marca. */
+  --color-colonia-verao: #f6a12b;
+  --color-colonia-inverno: #6baaa1;
+
   /* Tons esverdeados usados nos cartões de professores */
   --color-teacher-tone-1: #6baaa1;
   --color-teacher-tone-2: #b8cdb5;

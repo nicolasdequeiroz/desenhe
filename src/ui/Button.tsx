@@ -12,6 +12,11 @@ export interface ButtonProps {
   href?: string;
   target?: string;
   rel?: string;
+  /**
+   * Baixa o arquivo em vez de abrir (atributo `download`). Força um <a>
+   * comum mesmo com caminho interno, que não é rota do site.
+   */
+  download?: boolean | string;
   type?: 'button' | 'submit' | 'reset';
   onClick?: MouseEventHandler;
   className?: string;
@@ -30,6 +35,7 @@ export function Button({
   href,
   target,
   rel,
+  download,
   type = 'button',
   onClick,
   className,
@@ -46,13 +52,14 @@ export function Button({
   const content = <span>{children ?? label}</span>;
   const isExternal = href ? /^(https?:|mailto:|tel:)/.test(href) : false;
 
-  if (href && isExternal) {
+  if (href && (isExternal || download)) {
     return (
       <a
         className={classes}
         href={href}
         target={target}
         rel={rel}
+        download={download === true ? '' : download || undefined}
         aria-label={label}
         onClick={onClick}
       >

@@ -9,3 +9,4 @@ export * from './inCompany';
 export * from './seo';
 export * from './brand';
 export * from './blog';
+export * from './calendario-2027';

@@ -11691,3 +11691,799 @@ button.promo-summary__link {
     margin-bottom: var(--spacing-8);
   }
 }
+
+/* ---------- Calendário de aulas (/calendario) ---------- */
+
+/*
+ * Grade do mês da escola: domingo a sábado, sem espaço entre as casas, para
+ * a faixa do recesso e a da colônia correrem contínuas sobre os dias. A cor
+ * só aparece onde não tem aula, e cada tipo se distingue pela forma:
+ * feriado é um quadrado laranja cheio, sábado sem aula é o contorno,
+ * reposição é o quadrado bege, data especial é o sublinhado, recesso é a
+ * faixa de fundo. Variáveis em `.cal-page` para o celular só trocar a medida.
+ */
+.cal-page {
+  --cal-cell-h: 34px;
+  --cal-mark-w: 32px;
+  --cal-mark-h: 28px;
+  --cal-colony-h: 3.5px;
+  --cal-num-size: var(--text-size-regular);
+  --cal-saturday-bg: color-mix(in srgb, var(--brand-bege) 4.5%, transparent);
+  --cal-recess-bg: color-mix(in srgb, var(--brand-bege) 8%, transparent);
+  --cal-muted: color-mix(in srgb, var(--color-text-primary) 60%, transparent);
+  --cal-gap: calc(var(--spacing-12) + var(--spacing-2));
+  display: flow-root;
+}
+
+.cal-page .container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cal-gap);
+  max-width: calc(1200px + var(--spacing-6) * 2);
+}
+
+/* Abertura: título à esquerda, botões no pé, à direita. */
+.cal-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+}
+
+/* Mesmo ritmo dos cabeçalhos do site: o kicker dá o próprio respiro até o
+   título (12px) e o texto de apoio fica a 8px do título. */
+.cal-head__copy {
+  max-width: 672px;
+}
+
+.cal-head__copy h1 {
+  margin: 0;
+}
+
+.cal-head__copy p {
+  max-width: 600px;
+  margin: var(--spacing-2) 0 0;
+}
+
+.cal-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  flex-shrink: 0;
+}
+
+/* Rótulo pequeno em caixa alta dos quadros (PRÓXIMA PAUSA, COMO LER). */
+.cal-label {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--text-size-small);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cal-muted);
+}
+
+.cal-label--accent {
+  color: var(--color-accent);
+}
+
+/* Próxima pausa + legenda, lado a lado no desktop. */
+.cal-overview {
+  display: grid;
+  grid-template-columns: 384px minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--spacing-6);
+}
+
+.cal-pause {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-6) calc(var(--spacing-6) + var(--spacing-1));
+  border-radius: var(--radius-element);
+  background: var(--color-background-card);
+}
+
+/* Antes de montar o HTML do build não sabe a data: o quadro guarda o lugar. */
+.cal-pause.is-pending > * {
+  visibility: hidden;
+}
+
+.cal-pause p {
+  margin: 0;
+}
+
+.cal-pause__title {
+  font-size: var(--heading-h4);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cal-pause__text {
+  font-size: var(--text-size-regular);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.cal-legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  padding: var(--spacing-6) calc(var(--spacing-6) + var(--spacing-1));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-element);
+}
+
+/* Três grupos lado a lado (com aula, sem aula, e ainda), separados por fio. */
+.cal-legend__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cal-legend__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.cal-legend__group + .cal-legend__group {
+  margin-left: var(--spacing-5);
+  padding-left: var(--spacing-5);
+  border-left: 1px solid var(--color-border);
+}
+
+.cal-legend__heading {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--text-size-tiny);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
+}
+
+.cal-legend__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-legend__item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--text-size-small);
+  font-weight: 500;
+}
+
+.cal-legend__item > .cal-day {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: var(--cal-cell-h);
+}
+
+/* Abas de trimestre: só no celular. */
+.cal-tabs {
+  display: none;
+}
+
+/* Cartões dos meses. */
+/*
+ * Cartões dos meses sem "escadinha": cada cartão ocupa três linhas da grade
+ * (cabeçalho, dias, notas) e herda essas linhas por `subgrid`. Assim, numa
+ * mesma fileira, todos têm a mesma altura e as notas começam na mesma linha,
+ * mesmo com meses de 4, 5 ou 6 semanas. O `row-gap` da grade é o respiro
+ * interno do cartão; a margem de baixo completa o espaço entre as fileiras.
+ */
+.cal-months {
+  --cal-row-gap: var(--spacing-6);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--spacing-6);
+  row-gap: var(--spacing-3);
+}
+
+.cal-month {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+  margin-bottom: calc(var(--cal-row-gap) - var(--spacing-3));
+  padding: var(--spacing-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-card);
+}
+
+.cal-month__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding-bottom: var(--spacing-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-bege) 12%, transparent);
+}
+
+.cal-month__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--heading-h5);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cal-month__number {
+  margin-right: var(--spacing-1);
+  font-size: var(--text-size-small);
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+.cal-month__period {
+  margin: 0;
+  font-size: var(--text-size-small);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--cal-muted);
+}
+
+.cal-grid {
+  align-self: start;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.cal-grid th {
+  padding: 0 0 var(--spacing-3);
+  font-family: var(--font-family-heading);
+  font-size: var(--text-size-tiny);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: var(--cal-muted);
+}
+
+.cal-grid th.is-sunday {
+  color: color-mix(in srgb, var(--color-text-primary) 36%, transparent);
+}
+
+/* A letra do sábado na cor do texto: não confundir com a segunda. */
+.cal-grid th.is-saturday {
+  color: var(--color-text-primary);
+}
+
+.cal-grid td {
+  position: relative;
+  height: var(--cal-cell-h);
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Coluna do sábado com fundo fraco, inclusive nas casas vazias. */
+.cal-grid td.is-saturday {
+  background: var(--cal-saturday-bg);
+}
+
+/* Recesso: faixa contínua de fundo, lida como período. */
+.cal-day.is-recess,
+.cal-grid td.cal-day.is-recess {
+  background: var(--cal-recess-bg);
+}
+
+.cal-day__mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: var(--cal-mark-w);
+  height: var(--cal-mark-h);
+  border-radius: 3px;
+  font-size: var(--cal-num-size);
+  vertical-align: middle;
+}
+
+.cal-day__num {
+  font-family: var(--font-family-body);
+  font-size: var(--cal-num-size);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-primary);
+}
+
+/* Sigla do mês vizinho embaixo do número (1 / MAR). */
+.cal-day__mini {
+  font-family: var(--font-family-heading);
+  font-size: 0.57em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cal-muted);
+}
+
+/* Domingo apagado: número a 30% do texto. */
+.cal-day--domingo .cal-day__num,
+.cal-day--domingo .cal-day__mini {
+  color: color-mix(in srgb, var(--color-text-primary) 30%, transparent);
+}
+
+.cal-day--feriado .cal-day__mark {
+  background: var(--color-accent-brand);
+}
+
+.cal-day--reposicao .cal-day__mark {
+  background: var(--brand-bege);
+}
+
+.cal-day--feriado :is(.cal-day__num, .cal-day__mini),
+.cal-day--reposicao :is(.cal-day__num, .cal-day__mini) {
+  color: var(--color-background-body);
+}
+
+.cal-day--feriado .cal-day__mark:has(.cal-day__mini),
+.cal-day--reposicao .cal-day__mark:has(.cal-day__mini) {
+  gap: 3px;
+}
+
+.cal-day--sabado-sem-aula .cal-day__mark {
+  border: 1.5px solid var(--color-accent-brand);
+}
+
+.cal-day--sabado-sem-aula .cal-day__num {
+  color: var(--color-accent-brand);
+}
+
+/* Aula normal em data especial: sublinhado laranja. */
+.cal-day--especial .cal-day__mark::after {
+  content: '';
+  width: 14px;
+  height: 2px;
+  background: var(--color-accent-brand);
+}
+
+/* Colônia de férias: faixa fina contínua no pé das casas. */
+.cal-day.has-colony::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--cal-colony-h);
+  background: var(--color-colonia-verao);
+}
+
+.cal-day.has-colony--inverno::after {
+  background: var(--color-colonia-inverno);
+}
+
+/* Notas do mês: amostra do marcador antes do texto, data em negrito. */
+/* As notas ocupam a linha inteira da fileira e assentam no pé do cartão:
+   a última nota fecha na mesma altura em todos os cartões da fileira. */
+.cal-notes {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--spacing-1);
+  margin: var(--spacing-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-note {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2);
+  font-size: var(--text-size-small);
+  line-height: 1.35;
+}
+
+.cal-note strong {
+  margin-right: var(--spacing-1);
+  font-weight: 700;
+}
+
+.cal-swatch {
+  position: relative;
+  flex-shrink: 0;
+  width: 12px;
+  height: 10px;
+  box-sizing: border-box;
+  transform: translateY(1px);
+}
+
+.cal-swatch--feriado {
+  background: var(--color-accent-brand);
+}
+
+.cal-swatch--sabado-sem-aula {
+  border: 1.5px solid var(--color-accent-brand);
+}
+
+.cal-swatch--recesso {
+  background: color-mix(in srgb, var(--brand-bege) 20%, transparent);
+}
+
+.cal-swatch--reposicao {
+  background: var(--brand-bege);
+}
+
+.cal-swatch--especial,
+.cal-swatch--colonia-verao,
+.cal-swatch--colonia-inverno {
+  background: linear-gradient(var(--cal-swatch-color), var(--cal-swatch-color)) bottom / 100%
+    var(--cal-swatch-h) no-repeat;
+}
+
+.cal-swatch--especial {
+  --cal-swatch-color: var(--color-accent-brand);
+  --cal-swatch-h: 2px;
+}
+
+.cal-swatch--colonia-verao {
+  --cal-swatch-color: var(--color-colonia-verao);
+  --cal-swatch-h: 3.5px;
+}
+
+.cal-swatch--colonia-inverno {
+  --cal-swatch-color: var(--color-colonia-inverno);
+  --cal-swatch-h: 3.5px;
+}
+
+/* Datas sem aula: duas colunas com fios no desktop, acordeão no celular. */
+.cal-off {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-6) + var(--spacing-1));
+}
+
+.cal-off__title {
+  margin: 0;
+  font-size: var(--heading-h3);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.cal-off__toggle-head {
+  display: none;
+}
+
+.cal-off__list {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: var(--spacing-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-off__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-4);
+  padding-block: calc(var(--spacing-3) + var(--spacing-1) / 2);
+  border-top: 1px solid var(--color-border);
+}
+
+.cal-off__date {
+  flex: 0 0 108px;
+  font-weight: 600;
+}
+
+.cal-off__weekday {
+  flex: 0 0 72px;
+  font-size: var(--text-size-small);
+  color: color-mix(in srgb, var(--color-text-primary) 55%, transparent);
+}
+
+.cal-off__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.cal-off__tag {
+  flex-shrink: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--text-size-tiny);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cal-muted);
+}
+
+.cal-off__tag--feriado {
+  color: var(--color-accent);
+}
+
+@media (max-width: 1100px) {
+  .cal-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .cal-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-6);
+  }
+
+  .cal-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cal-months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cal-off__list {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+
+@media (max-width: 640px) {
+  .cal-page {
+    --cal-cell-h: 42px;
+    --cal-mark-w: 42px;
+    --cal-mark-h: 36px;
+    --cal-colony-h: 4.5px;
+    --cal-num-size: var(--text-size-large);
+    --cal-gap: calc(var(--spacing-6) + var(--spacing-1));
+  }
+
+  .cal-page.section {
+    padding-top: var(--spacing-10);
+  }
+
+  .cal-head__actions,
+  .cal-head__actions .btn {
+    width: 100%;
+  }
+
+  /* No celular o botão flutuante já leva ao WhatsApp. */
+  .cal-head__whatsapp {
+    display: none;
+  }
+
+  .cal-overview {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--cal-gap);
+  }
+
+  .cal-pause {
+    gap: var(--spacing-3);
+    padding: var(--spacing-5);
+  }
+
+  .cal-pause__title {
+    font-size: var(--heading-h5);
+  }
+
+  .cal-tabs {
+    display: flex;
+    border: 1px solid color-mix(in srgb, var(--brand-bege) 12%, transparent);
+    border-radius: var(--radius-inner);
+    overflow: hidden;
+  }
+
+  .cal-tabs__tab {
+    flex: 1;
+    padding: calc(var(--spacing-3) + var(--spacing-1) / 2) 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-family-heading);
+    font-size: var(--text-size-tiny);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text-primary) 55%, transparent);
+  }
+
+  .cal-tabs__tab.is-active {
+    background: color-mix(in srgb, var(--brand-bege) 10%, transparent);
+    color: var(--color-text-primary);
+  }
+
+  /* Legenda compacta: sem caixa, título nem grupos. Os itens dos três
+     grupos viram uma grade única de 2 por 4, na ordem de --mobile-order
+     (o que não tem aula primeiro), sem item sobrando numa linha. */
+  .cal-legend {
+    padding: 0;
+    border: 0;
+  }
+
+  .cal-legend__heading,
+  .cal-legend__item.is-desktop-only {
+    display: none;
+  }
+
+  .cal-legend__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-2) var(--spacing-3);
+  }
+
+  .cal-legend__group,
+  .cal-legend__list {
+    display: contents;
+  }
+
+  .cal-legend__item {
+    order: var(--mobile-order);
+  }
+
+  .cal-legend__item > .cal-day {
+    --cal-cell-h: 26px;
+    --cal-mark-w: 26px;
+    --cal-mark-h: 20px;
+    --cal-colony-h: 3px;
+    --cal-num-size: var(--text-size-small);
+    width: 30px;
+  }
+
+  .cal-months {
+    --cal-row-gap: var(--cal-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cal-month.is-other-quarter {
+    display: none;
+  }
+
+  .cal-month {
+    padding: var(--spacing-4);
+  }
+
+  .cal-note {
+    font-size: var(--text-size-regular);
+  }
+
+  .cal-notes {
+    gap: var(--spacing-2);
+  }
+
+  .cal-off__title {
+    display: none;
+  }
+
+  .cal-off {
+    gap: 0;
+  }
+
+  .cal-off__toggle-head {
+    display: block;
+    margin: 0;
+  }
+
+  .cal-off__toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    padding: var(--spacing-5) 0;
+    border: 0;
+    border-block: 1px solid color-mix(in srgb, var(--brand-bege) 12%, transparent);
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-family-heading);
+    font-size: var(--heading-h6);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-text-primary);
+  }
+
+  /* Mesmo "+" que vira "−" do FAQ, em laranja. */
+  .cal-off__icon {
+    position: relative;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  .cal-off__icon::before,
+  .cal-off__icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    background: var(--color-accent);
+    transition: transform var(--duration-medium) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cal-off__icon::before {
+    width: 100%;
+    height: 2px;
+  }
+
+  .cal-off__icon::after {
+    width: 2px;
+    height: 100%;
+  }
+
+  .cal-off__toggle.is-open .cal-off__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .cal-off__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-medium) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cal-off__panel.is-open {
+    grid-template-rows: 1fr;
+  }
+
+  .cal-off__inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Fechado, a lista sai do teclado e do leitor de tela depois da animação. */
+  .cal-off__panel:not(.is-open) .cal-off__inner {
+    visibility: hidden;
+    transition: visibility 0s var(--duration-medium);
+  }
+
+  .cal-off__row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'date name tag'
+      'weekday name tag';
+    column-gap: var(--spacing-3);
+    row-gap: var(--spacing-1);
+    align-items: baseline;
+  }
+
+  .cal-off__row:first-child {
+    border-top: 0;
+  }
+
+  .cal-off__date {
+    grid-area: date;
+  }
+
+  .cal-off__weekday {
+    grid-area: weekday;
+  }
+
+  .cal-off__name {
+    grid-area: name;
+  }
+
+  .cal-off__tag {
+    grid-area: tag;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-off__panel,
+  .cal-off__icon::before,
+  .cal-off__icon::after {
+    transition: none;
+  }
+}
