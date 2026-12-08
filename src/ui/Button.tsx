@@ -50,7 +50,9 @@ export function Button({
     .join(' ');
 
   const content = <span>{children ?? label}</span>;
-  const isExternal = href ? /^(https?:|mailto:|tel:)/.test(href) : false;
+  // Âncora da própria página (#pacotes) também sai como <a>: o <Link> do
+  // react-router trocaria a rota sem rolar até a seção.
+  const isExternal = href ? /^(https?:|mailto:|tel:|#)/.test(href) : false;
 
   if (href && (isExternal || download)) {
     return (

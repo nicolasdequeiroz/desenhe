@@ -1,4 +1,5 @@
 import {useEffect, useState, type CSSProperties} from 'react';
+import {Link} from 'react-router-dom';
 import {Button} from '../ui';
 import {Seo} from '../components/Seo';
 import {
@@ -167,7 +168,8 @@ function MonthCard({month, hiddenOnMobile}: {month: SchoolMonth; hiddenOnMobile:
             <li key={note.when + note.text} className="cal-note">
               <Swatch marker={note.marker} />
               <span>
-                <strong>{note.when}</strong> {note.text}
+                <strong>{note.when}</strong>{' '}
+                {note.href ? <Link to={note.href}>{note.text}</Link> : note.text}
               </span>
             </li>
           ))}

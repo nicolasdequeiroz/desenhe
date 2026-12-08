@@ -8,6 +8,7 @@ import {BrandLogo} from './BrandLogo';
 import {
   COLONIA_EDITIONS,
   COURSES,
+  coloniaMessage,
   FEATURED_PROMOS,
   IN_COMPANY_FORMATS,
   IN_COMPANY_MESSAGE,
@@ -98,7 +99,7 @@ export function SiteHeader() {
   const ctaMessage = empresas
     ? IN_COMPANY_MESSAGE
     : colonia
-      ? `Olá! Quero inscrever meu filho(a) na ${colonia.whatsappName} da Desenhe.`
+      ? coloniaMessage(colonia)
       : 'Olá! Gostaria de mais informações sobre os cursos da Desenhe.';
   const ctaLabel = empresas ? 'Peça uma proposta' : colonia ? 'Reserve a vaga' : 'Matricule-se';
   // Na página de um curso o botão do header veste a cor da categoria dele,

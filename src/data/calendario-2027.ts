@@ -48,6 +48,8 @@ export interface SchoolMonthNote {
   when: string;
   text: string;
   marker: CalendarMarker;
+  /** Página do evento, quando ele tem uma (a nota vira link). */
+  href?: string;
 }
 
 export interface SchoolMonth {
@@ -187,7 +189,7 @@ const NOTES: Record<string, SchoolMonthNote[]> = {
   Janeiro: [
     {when: '1', text: 'Confraternização Universal', marker: 'feriado'},
     {when: '2', text: 'Sábado sem aula (feriado na sexta)', marker: 'sabado-sem-aula'},
-    {when: '11 a 15 e 18 a 22', text: 'Colônia de férias de verão', marker: 'colonia-verao'},
+    {when: '11 a 15 e 18 a 22', text: 'Colônia de férias de verão', marker: 'colonia-verao', href: '/colonia-de-ferias-de-verao'},
   ],
   Fevereiro: [{when: '8 a 11', text: 'Recesso de carnaval', marker: 'recesso'}],
   Março: [

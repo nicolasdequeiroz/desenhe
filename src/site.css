@@ -8130,6 +8130,27 @@ button.promo-summary__link {
   color: inherit;
 }
 
+/* Nome do curso infantil linkado no texto: café sublinhado, como o texto. */
+.colonia-paper__prose a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* CTA da folha com o preço de entrada logo embaixo: quem lê o botão já sabe
+   quanto custa e o que está incluso. */
+.colonia-paper__action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+}
+
+.colonia-paper__note {
+  font-weight: 600;
+}
+
 /* O vídeo vira mais um papel colado: canto do container e sombra curta,
    no lugar da moldura e da sombra longa do fundo escuro. */
 .colonia-paper .colonia-hero__poster {
@@ -12610,6 +12631,13 @@ button.promo-summary__link {
 .cal-note strong {
   margin-right: var(--spacing-1);
   font-weight: 700;
+}
+
+/* Evento com página própria (a colônia de verão): a nota vira link. */
+.cal-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cal-swatch {

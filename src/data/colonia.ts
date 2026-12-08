@@ -22,6 +22,25 @@ export interface ColoniaPackage {
   highlight?: boolean;
 }
 
+/** Uma semana da colônia, com as datas em ISO para os dados estruturados. */
+export interface ColoniaWeek {
+  /** Rótulo curto, na tira de papel e no formulário ("Semana 1"). */
+  label: string;
+  /** Datas curtas da tira (dd–dd/mm). */
+  dates: string;
+  /** Datas por extenso, para leitor de tela e formulário. */
+  description: string;
+  /** Primeiro e último dia (AAAA-MM-DD), para o Event do JSON-LD. */
+  start: string;
+  end: string;
+}
+
+/** Pergunta frequente da página, a mesma no FAQ visível e no JSON-LD. */
+export interface ColoniaFaq {
+  question: string;
+  answer: string;
+}
+
 export interface ColoniaEdition {
   /** Rota da página, com a barra inicial. */
   path: string;
@@ -33,6 +52,8 @@ export interface ColoniaEdition {
     description: string;
     /** Preview do link (JPEG ou PNG). Sem isto, vale a foto da fachada. */
     ogImage?: string;
+    /** Descrição da `ogImage` (og:image:alt). */
+    ogImageAlt?: string;
   };
   /** Pílula acima do H1: estação, ano e datas. */
   badge: string;
@@ -65,6 +86,17 @@ export interface ColoniaEdition {
   };
   /** Passos do "Como funciona", da escolha da data à reserva. */
   steps: {heading: string; description: string}[];
+  /**
+   * Semanas da edição. Com elas a página ganha os dados estruturados de
+   * evento (uma por semana) e o formulário de reserva pergunta a semana.
+   */
+  weeks?: ColoniaWeek[];
+  /**
+   * Perguntas frequentes (FAQ visível e FAQPage no JSON-LD). A pergunta de
+   * valores a página monta sozinha, a partir de `packages`. Só o que a escola
+   * afirma: nada de política inventada (pagamento, desconto, alergia).
+   */
+  faq?: ColoniaFaq[];
   /** Lead da seção de pacotes. */
   packagesLead: string;
   packages: ColoniaPackage[];
@@ -79,8 +111,6 @@ export interface ColoniaEdition {
   recorte?: {
     /** Texto da faixa vermelha sobre a folha amarela da primeira dobra. */
     band: string;
-    /** Uma tira de papel por semana: rótulo curto e datas (dd–dd/mm). */
-    weeks: {label: string; dates: string; description: string}[];
     /**
      * Fitas que correm em loop logo abaixo da primeira dobra, cruzadas em X:
      * a amarela com o que as crianças fazem, a vermelha com os fatos.
@@ -232,16 +262,18 @@ export const COLONIA_VERAO_2027_PAGE: ColoniaEdition = {
   season: 'verao',
   indexed: true,
   seo: {
-    title: 'Colônia de Férias de Verão para Crianças',
+    title: 'Colônia de Férias de Arte em Curitiba: Verão 2027',
     description:
-      'Colônia de férias de verão em Curitiba para crianças de 6 a 12 anos, de 11 a 15 e de 18 a 22 de janeiro de 2027: desenho, pintura, dobradura, recorte e colagem, com materiais e lanche inclusos.',
+      'Colônia de férias de arte em Curitiba para crianças de 6 a 12 anos: 11 a 15 e 18 a 22 de janeiro, manhã ou tarde, com materiais e lanche inclusos.',
     ogImage: '/images/og/colonia-verao-2027-og.jpg',
+    ogImageAlt:
+      'Colônia de Férias de Verão 2027 da Desenhe, em Curitiba: de 11 a 15 e de 18 a 22 de janeiro, para crianças de 6 a 12 anos, de manhã ou à tarde',
   },
   badge: 'Verão 2027 · 11 a 22 de janeiro',
   title: 'Colônia de Férias: Verão 2027',
   intro: [
-    'As férias escolares estão chegando e, se você vem visitar Curitiba ou vai ficar na cidade, a Desenhe tem uma ótima alternativa para as suas crianças fazerem uma imersão no mundo da arte.',
-    'A colônia segue a metodologia do nosso Laboratório de Desenho Infantil, com as atividades que fazemos com os alunos ao longo do ano. Além de desenho e pintura, as crianças têm experiências com papéis, dobraduras, recorte e colagem: atividades lúdicas e educativas que estimulam a criatividade, a noção de espaço e a descoberta de materiais.',
+    'Nas férias, a Desenhe abre o ateliê para uma imersão no mundo da arte, para quem mora em Curitiba ou está visitando a cidade.',
+    'A colônia segue a metodologia do nosso Laboratório de Desenho Infantil: desenho, pintura, dobradura, recorte e colagem, em atividades lúdicas que estimulam a criatividade e a descoberta de materiais.',
   ],
   poster: {
     src: '/images/colonia/verao-2027-poster.webp',
@@ -274,6 +306,50 @@ export const COLONIA_VERAO_2027_PAGE: ColoniaEdition = {
       description: 'Quem vem a semana toda leva um portfólio com tudo o que produziu, um registro da experiência.',
     },
   ],
+  weeks: [
+    {label: 'Semana 1', dates: '11–15/01', description: 'De 11 a 15 de janeiro', start: '2027-01-11', end: '2027-01-15'},
+    {label: 'Semana 2', dates: '18–22/01', description: 'De 18 a 22 de janeiro', start: '2027-01-18', end: '2027-01-22'},
+  ],
+  faq: [
+    {
+      question: 'Para que idade é a colônia?',
+      answer:
+        'Para crianças de 6 a 12 anos. As propostas são adaptadas para cada faixa etária, do iniciante ao mais experiente.',
+    },
+    {
+      question: 'Quais são as datas e os horários?',
+      answer:
+        'Duas semanas em janeiro de 2027: de 11 a 15 e de 18 a 22. Nas duas há turma de manhã, das 9h às 12h, e de tarde, das 14h às 17h.',
+    },
+    {
+      question: 'Meu filho precisa saber desenhar ou ser aluno da Desenhe?',
+      answer:
+        'Não. A colônia é para qualquer criança de 6 a 12 anos, inclusive para quem vem visitar Curitiba nas férias, e as propostas vão do iniciante ao mais experiente.',
+    },
+    {
+      question: 'Preciso mandar material ou lanche?',
+      answer:
+        'Não. Todo o material de arte do dia e o lanche estão inclusos em todos os pacotes: é só a criança chegar.',
+    },
+    {
+      question: 'No pacote de 3 dias, os dias precisam ser seguidos?',
+      answer:
+        'Não, são três dias à sua escolha. Toda atividade começa e termina no mesmo dia, então dá para montar a semana do jeito que for melhor para a família.',
+    },
+    {
+      question: 'Dá para fazer as duas semanas?',
+      answer: 'Dá. Na reserva, é só escolher o pacote de cada semana.',
+    },
+    {
+      question: 'Como faço a reserva?',
+      answer:
+        'Pelo WhatsApp: escolha a semana, o período e o pacote, e a vaga fica garantida com a reserva. As turmas são pequenas, então vale reservar cedo.',
+    },
+    {
+      question: 'Onde fica a colônia?',
+      answer: `Na Desenhe, ${WHERE}.`,
+    },
+  ],
   packagesLead:
     'Toda atividade começa e termina no mesmo dia: escolha um, dois, três dias ou a semana inteira. Valores por criança, por período, com materiais e lanche inclusos.',
   packages: [
@@ -303,16 +379,29 @@ export const COLONIA_VERAO_2027_PAGE: ColoniaEdition = {
   whatsappName: 'Colônia de Férias de verão',
   recorte: {
     band: 'Inscrições abertas',
-    weeks: [
-      {label: 'Semana 1', dates: '11–15/01', description: 'De 11 a 15 de janeiro'},
-      {label: 'Semana 2', dates: '18–22/01', description: 'De 18 a 22 de janeiro'},
-    ],
     tapes: {
       activities: ['Desenho', 'Pintura', 'Dobradura', 'Recorte', 'Colagem', 'Papéis', 'Portfólio'],
       facts: ['6 a 12 anos', 'Manhã ou tarde', 'Materiais inclusos', 'Lanche incluso', 'Duas semanas em janeiro', 'Vagas limitadas'],
     },
   },
 };
+
+/**
+ * Mensagem de reserva pelo WhatsApp: a frase de abertura e, embaixo, os
+ * campos que a escola precisa para responder de primeira (semana, período,
+ * idade), em branco para a família completar.
+ */
+export function coloniaMessage(edition: ColoniaEdition, opening?: string): string {
+  return [
+    opening ?? `Olá! Quero inscrever meu filho(a) na ${edition.whatsappName} da Desenhe.`,
+    '',
+    (edition.weeks?.length ?? 0) > 1 && 'Semana: ',
+    'Período (manhã ou tarde): ',
+    'Idade da criança: ',
+  ]
+    .filter((line) => line !== false)
+    .join('\n');
+}
 
 /** Todas as edições com página. Cada uma vira uma rota em src/routes.tsx. */
 export const COLONIA_EDITIONS: ColoniaEdition[] = [

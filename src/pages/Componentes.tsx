@@ -28,6 +28,7 @@ import {InCompanyFormatCard} from '../components/InCompanyFormatCard';
 import {WhatsCta} from '../components/WhatsCta';
 import {PaperTapes} from '../components/PaperTapes';
 import {PaperSun} from '../components/PaperSun';
+import {ColoniaReservaForm} from '../components/ColoniaReservaForm';
 import {BLOG_POSTS, COLONIA_VERAO_2027_PAGE, COURSES, IN_COMPANY_FORMATS, IN_COMPANY_STEPS, asset} from '../data';
 
 /**
@@ -316,6 +317,13 @@ export function Componentes() {
           <div className="ds-paper-sun">
             <PaperSun />
           </div>
+        </Specimen>
+        <Specimen
+          name="ColoniaReservaForm"
+          file="src/components/ColoniaReservaForm.tsx"
+          usage="Reserva da Colônia de Férias (#reserva): semana, período, pacote e idade viram uma mensagem pronta no WhatsApp. Nenhum campo é obrigatório. Usa o estilo .ic-form."
+        >
+          <ColoniaReservaForm edition={COLONIA_VERAO_2027_PAGE} />
         </Specimen>
         {course.strands && (
           <Specimen name="StrandAccordions" file="src/components/StrandAccordions.tsx" usage="Linguagens de curso e variantes de formato.">

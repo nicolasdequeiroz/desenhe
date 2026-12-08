@@ -73,6 +73,8 @@ export function PaperSun({className = '', eager = false}: {className?: string; e
             src={asset(`${DIR}/${p.name}.webp`)}
             alt=""
             loading={eager ? 'eager' : 'lazy'}
+            // Decorativo: na primeira dobra não disputa banda com o texto e o papel.
+            fetchPriority="low"
             decoding="async"
             draggable={false}
             style={style}

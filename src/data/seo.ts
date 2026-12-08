@@ -6,6 +6,7 @@
  */
 import {SITE} from './site';
 import type {InCompanyFormat} from './inCompany';
+import type {ColoniaEdition} from './colonia';
 
 const abs = (path: string) => `${SITE.url}${path}`;
 
@@ -109,4 +110,49 @@ export function speakerSchema(speaker: NonNullable<NonNullable<InCompanyFormat['
     image: abs(speaker.photo),
     worksFor: organizationRef,
   };
+}
+
+/**
+ * Colônia de Férias: um Event por semana, com o endereço da escola, o
+ * horário do primeiro ao último dia (manhã das 9h à tarde das 17h, no fuso
+ * de Curitiba) e a faixa de preço dos pacotes. Tudo o que vai aqui está na
+ * página: datas, idades, valores e endereço.
+ */
+export function coloniaEventSchemas(edition: ColoniaEdition) {
+  const prices = edition.packages.map((pkg) => pkg.price);
+  const url = abs(edition.path);
+  return (edition.weeks ?? []).map((week) => ({
+    '@type': 'Event',
+    name: `${edition.title}, ${week.label.toLowerCase()} (${week.description.toLowerCase()})`,
+    description: edition.seo.description,
+    url,
+    image: abs(edition.seo.ogImage ?? SITE.ogImage),
+    startDate: `${week.start}T09:00:00-03:00`,
+    endDate: `${week.end}T17:00:00-03:00`,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    typicalAgeRange: '6-12',
+    inLanguage: 'pt-BR',
+    location: {
+      '@type': 'Place',
+      name: SITE.name,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: SITE.address.street,
+        addressLocality: SITE.address.city,
+        addressRegion: SITE.address.state,
+        addressCountry: 'BR',
+      },
+    },
+    organizer: organizationRef,
+    offers: {
+      '@type': 'AggregateOffer',
+      url,
+      priceCurrency: 'BRL',
+      lowPrice: Math.min(...prices),
+      highPrice: Math.max(...prices),
+      offerCount: prices.length,
+      availability: 'https://schema.org/InStock',
+    },
+  }));
 }

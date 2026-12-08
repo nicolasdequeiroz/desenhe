@@ -12,7 +12,9 @@ import {
   Scissors,
   UsersThree,
 } from '@phosphor-icons/react';
-import type {CSSProperties} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
+import {Link} from 'react-router-dom';
+import {Head} from 'vite-react-ssg';
 import {Badge, Button, Card, Divider, Heading, Text} from '../ui';
 import {Seo} from '../components/Seo';
 import {Section} from '../components/Section';
@@ -24,7 +26,22 @@ import {LoopVideo} from '../components/LoopVideo';
 import {PaperTapes} from '../components/PaperTapes';
 import {WorksArc} from '../components/WorksArc';
 import {PaperSun} from '../components/PaperSun';
-import {COLONIA_EDITIONS, COLONIA_GALLERY, COLONIA_TRABALHOS, SITE, asset, formatBRL} from '../data';
+import {JsonLd} from '../components/JsonLd';
+import {FaqItem} from '../components/FaqItem';
+import {ColoniaReservaForm} from '../components/ColoniaReservaForm';
+import {
+  COLONIA_EDITIONS,
+  COLONIA_GALLERY,
+  COLONIA_TRABALHOS,
+  SITE,
+  asset,
+  breadcrumbSchema,
+  coloniaEventSchemas,
+  coloniaMessage,
+  faqSchema,
+  formatBRL,
+  whatsappLink,
+} from '../data';
 
 /*
  * A colônia segue a metodologia do Laboratório de Desenho Infantil, então,
@@ -83,6 +100,23 @@ const SCRAPS = [
 
 const RECORTE_DIR = '/images/colonia/recorte';
 
+/** Curso cuja metodologia a colônia segue: o nome vira link no texto. */
+const LAB_NAME = 'Laboratório de Desenho Infantil';
+const LAB_PATH = '/cursos/desenho-infantil';
+
+/** Parágrafo de abertura com o nome do curso infantil linkado, se aparecer. */
+function introParagraph(text: string): ReactNode {
+  const at = text.indexOf(LAB_NAME);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <Link to={LAB_PATH}>{LAB_NAME}</Link>
+      {text.slice(at + LAB_NAME.length)}
+    </>
+  );
+}
+
 /** Ícones do "Como funciona", em rodízio pelo índice. */
 const STEP_ICONS = [CalendarBlank, Package, ChatCircle, Scissors];
 
@@ -95,8 +129,26 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
   const edition = COLONIA_EDITIONS.find((item) => item.path === path);
   if (!edition) throw new Error(`Colônia de Férias sem edição para ${path}`);
 
-  const message = `Olá! Quero inscrever meu filho(a) na ${edition.whatsappName} da Desenhe.`;
+  const message = coloniaMessage(edition);
   const lowestPrice = Math.min(...edition.packages.map((pkg) => pkg.price));
+  const priceNote = `A partir de ${formatBRL(lowestPrice)} por dia, com materiais e lanche`;
+  const weeks = edition.weeks ?? [];
+
+  // FAQ: as perguntas da edição com a de valores, montada dos pacotes para
+  // nunca desencontrar dos cards. Entra em terceiro, depois de datas.
+  const packagesSentence = edition.packages
+    .map((pkg) => `${pkg.title.toLowerCase()} ${formatBRL(pkg.price)}`)
+    .join(', ');
+  const faq = edition.faq
+    ? [
+        ...edition.faq.slice(0, 2),
+        {
+          question: 'Quanto custa a colônia?',
+          answer: `Os valores são por criança, por período, com materiais e lanche inclusos: ${packagesSentence}.`,
+        },
+        ...edition.faq.slice(2),
+      ]
+    : [];
 
   // "Resumo da colônia": as linhas da edição mais valores e o que está
   // incluso, em número par para fechar as duas colunas do desktop.
@@ -155,6 +207,7 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
         description={edition.seo.description}
         path={edition.path}
         image={edition.seo.ogImage}
+        imageAlt={edition.seo.ogImageAlt}
         /*
          * Edição fora de temporada fica escondida: sai do sitemap e do índice
          * de busca, mas continua no ar por link direto (inclusive pelos links
@@ -162,6 +215,24 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
          */
         noindex={!edition.indexed}
       />
+      {/* Evento (uma semana cada), FAQ e trilha só na edição em cartaz:
+          a escondida não tem por que anunciar datas que já passaram. */}
+      {edition.indexed && (
+        <JsonLd
+          graph={[
+            breadcrumbSchema([{name: 'Colônia de Férias', path: edition.path}]),
+            ...coloniaEventSchemas(edition),
+            faq.length > 0 ? faqSchema(faq) : null,
+          ]}
+        />
+      )}
+      {/* O papel coral é fundo de CSS da primeira dobra: sem o preload, o
+          navegador só o descobre depois de ler a folha de estilos. */}
+      {recorte && (
+        <Head>
+          <link rel="preload" as="image" href={asset(`${RECORTE_DIR}/papel-coral.webp`)} fetchPriority="high" />
+        </Head>
+      )}
 
       {recorte ? (
         <>
@@ -205,7 +276,7 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
                 </Heading>
                 {/* As semanas em tiras de papel laranja, coladas na folha. */}
                 <ul className="colonia-weeks" aria-label="Semanas da colônia">
-                  {recorte.weeks.map((week) => (
+                  {weeks.map((week) => (
                     <li className="colonia-weeks__strip" key={week.label}>
                       <span className="colonia-weeks__label">{week.label}</span>
                       <span className="colonia-weeks__dates" aria-hidden="true">
@@ -217,10 +288,13 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
                 </ul>
                 <div className="prose colonia-paper__prose">
                   {edition.intro.map((paragraph) => (
-                    <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                    <p key={paragraph.slice(0, 24)}>{introParagraph(paragraph)}</p>
                   ))}
                 </div>
-                <WhatsCta message={message} label="Reserve por WhatsApp" size="sm" variant="secondary" />
+                <div className="colonia-paper__action">
+                  <WhatsCta message={message} label="Reserve por WhatsApp" size="sm" variant="secondary" />
+                  <span className="colonia-paper__note text-size-small">{priceNote}</span>
+                </div>
               </div>
             </div>
           </section>
@@ -238,7 +312,7 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
             <Heading level={1}>{edition.title}</Heading>
             <div className="prose">
               {edition.intro.map((paragraph) => (
-                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                <p key={paragraph.slice(0, 24)}>{introParagraph(paragraph)}</p>
               ))}
             </div>
 
@@ -365,7 +439,10 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
 
               <div className="pricing-card__cta">
                 <WhatsCta
-                  message={`Olá! Quero reservar a vaga no pacote "${pkg.title}" da ${edition.whatsappName} da Desenhe.`}
+                  message={coloniaMessage(
+                    edition,
+                    `Olá! Quero reservar a vaga no pacote "${pkg.title}" da ${edition.whatsappName} da Desenhe.`,
+                  )}
                   label="Reservar esse pacote"
                   size="sm"
                 />
@@ -390,6 +467,41 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
         </div>
       </Section>
 
+      {/* Reserva em poucos toques: a família escolhe semana, período, pacote
+          e idade, e a mensagem abre pronta no WhatsApp. */}
+      <section id="reserva" className="section colonia-reserva">
+        <div className="container">
+          <div className="ic-contact">
+            <div className="ic-contact__copy">
+              <span className="section__eyebrow">Reserva</span>
+              <h2 className="heading-style-h3">Monte a reserva em 30 segundos</h2>
+              <p className="ic-head__lead text-size-large text-color-secondary">
+                Escolha a semana, o período e o pacote. A mensagem abre pronta no
+                WhatsApp e a vaga fica garantida com a reserva.
+              </p>
+              <dl className="ic-contact__details">
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd>
+                    <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
+                      {SITE.whatsappDisplay}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Onde</dt>
+                  <dd>
+                    {SITE.address.street}, {SITE.address.neighborhood}, {SITE.address.city}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <ColoniaReservaForm edition={edition} />
+          </div>
+        </div>
+      </section>
+
       <Section
         kicker="Galeria"
         title="As turmas em atividade"
@@ -404,6 +516,29 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
         />
       </Section>
 
+      {faq.length > 0 && (
+        <section className="section section--muted">
+          <div className="container ic-faq">
+            <header className="ic-head">
+              <span className="section__eyebrow">Dúvidas</span>
+              <h2 className="heading-style-h2">Perguntas frequentes</h2>
+              <p className="ic-head__lead text-size-regular text-color-secondary">
+                Não achou a sua? Chame no{' '}
+                <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
+                  WhatsApp
+                </a>
+                .
+              </p>
+            </header>
+            <div className="coworking-faq">
+              {faq.map((item) => (
+                <FaqItem key={item.question} question={item.question} answer={item.answer} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className={`course-cta ${recorte ? 'course-cta--recorte' : 'course-cta--infantil'}`}>
         <div className="container course-cta__inner">
           <div className={`course-cta__copy${recorte ? ' colonia-paper__sheet' : ''}`}>
@@ -417,14 +552,7 @@ export function ColoniaDeFerias({path}: ColoniaDeFeriasProps) {
             </Text>
             <div className="course-cta__action">
               <WhatsCta message={message} label="Reserve a vaga" size="sm" variant="secondary" />
-              <Button
-                label="Como chegar"
-                variant="secondary"
-                size="sm"
-                href={SITE.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
+              <Button label="Monte a reserva" variant="ghost" size="sm" href="#reserva" />
             </div>
           </div>
         </div>
