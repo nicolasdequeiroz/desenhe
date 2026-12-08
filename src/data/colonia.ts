@@ -235,7 +235,7 @@ export const COLONIA_VERAO_2027_PAGE: ColoniaEdition = {
     title: 'Colônia de Férias de Verão para Crianças',
     description:
       'Colônia de férias de verão em Curitiba para crianças de 6 a 12 anos, de 11 a 15 e de 18 a 22 de janeiro de 2027: desenho, pintura, dobradura, recorte e colagem, com materiais e lanche inclusos.',
-    ogImage: '/images/og/colonia-verao-2027.jpg',
+    ogImage: '/images/og/colonia-verao-2027-og.jpg',
   },
   badge: 'Verão 2027 · 11 a 22 de janeiro',
   title: 'Colônia de Férias: Verão 2027',
