@@ -5639,9 +5639,17 @@ button.promo-summary__link {
   /*
    * Sem isto o raio só existe no fundo da própria div: a última seção
    * (depoimentos) pinta um retângulo reto até a borda e mascara a curva.
-   * overflow:hidden faz os filhos serem recortados pelo cantos arredondados.
+   * O overflow faz os filhos serem recortados pelo cantos arredondados.
+   *
+   * `clip`, não `hidden`: com `hidden` a div vira um contêiner de rolagem.
+   * Quando algo passa da borda de baixo (o sol da faixa final da colônia,
+   * no celular), o salto para uma âncora (#pacotes) rolava a própria div,
+   * e esse deslocamento ficava: de volta ao topo, a primeira dobra aparecia
+   * cortada, sem o espaço do header. `clip` recorta igual e não rola.
+   * O `hidden` antes é só para navegador sem `clip`.
    */
   overflow: hidden;
+  overflow: clip;
 }
 
 @media (max-width: 700px) {

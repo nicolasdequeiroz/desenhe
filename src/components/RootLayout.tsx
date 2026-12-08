@@ -43,12 +43,12 @@ export function RootLayout() {
        * fundo da viewport (sticky). Ao chegar no fim da página esta camada
        * desliza e revela o rodapé por baixo, como uma gaveta.
        *
-       * O header fica FORA dessa camada de propósito: `overflow: hidden` (usado
-       * para recortar os cantos arredondados) transforma o ancestral num
-       * "scroll container" para efeitos de `position: sticky`, mas como
-       * ninguém rola essa div (quem rola é a janela), o header dentro dela
-       * nunca gruda no topo. Com o header como irmão, ele soma sua rolagem
-       * à da janela normalmente.
+       * O header fica FORA dessa camada de propósito: o recorte dos cantos
+       * arredondados é `overflow: clip`, com `hidden` de reserva para
+       * navegador antigo, e o `hidden` transforma o ancestral num "scroll
+       * container" para efeitos de `position: sticky`; como ninguém rola essa
+       * div (quem rola é a janela), o header dentro dela nunca grudaria no
+       * topo. Com o header como irmão, ele soma sua rolagem à da janela.
        */}
       <main className="site-shell">
         <Outlet />
