@@ -2,6 +2,7 @@ import {useCallback, useRef} from 'react';
 import {Link} from 'react-router-dom';
 import {
   CalendarCheck,
+  ChatCircleDots,
   Clock,
   Compass,
   CurrencyDollar,
@@ -10,7 +11,9 @@ import {
   PencilSimple,
   Users,
 } from '@phosphor-icons/react';
-import {Heading, Text} from '../ui';
+import {Button, Heading, Text} from '../ui';
+import {BenefitCarousel, type Benefit} from '../components/BenefitCarousel';
+import {GuideBooklet} from '../components/GuideBooklet';
 import {Seo} from '../components/Seo';
 import {Section} from '../components/Section';
 import {CourseCard} from '../components/CourseCard';
@@ -71,6 +74,76 @@ const HISTORIA_TEACHERS = [
     photo: '/images/cursos/historia-da-arte/prof-renan.webp',
   },
 ];
+
+/** Professor com quem o interessado em História da Arte conversa antes de se matricular. */
+const HISTORIA_CONTACT = HISTORIA_TEACHERS[2];
+
+/**
+ * Vantagens de História da Arte, pedidas pela escola: o guia impresso que
+ * vem com a matrícula, a conversa com o professor antes da matrícula e a
+ * equipe de professores pesquisadores (os mesmos da seção "Quem dá as aulas").
+ */
+function historiaBenefits(): Benefit[] {
+  const firstName = HISTORIA_CONTACT.name.split(' ')[0];
+  const teacherNames = HISTORIA_TEACHERS.map((t) => t.name.split(' ')[0]);
+  const teacherList = `${teacherNames.slice(0, -1).join(', ')} e ${teacherNames.at(-1)}`;
+
+  return [
+    {
+      label: 'Incluso na matrícula',
+      title: 'Guia impresso do curso',
+      text: 'A taxa de matrícula inclui o material didático impresso do curso, com os principais conceitos e a bibliografia completa.',
+      visual: (
+        <GuideBooklet src="/images/cursos/historia-da-arte/guia-livro.webp" />
+      ),
+    },
+    {
+      label: 'Antes de se matricular',
+      title: 'Conversa com o professor',
+      text: `Antes de se matricular, você marca uma conversa com o professor ${HISTORIA_CONTACT.name} para conhecer o curso e tirar suas dúvidas.`,
+      visual: (
+        <div className="course-benefits__portrait">
+          <span className="course-benefits__portrait-frame">
+            <img src={asset(HISTORIA_CONTACT.photo)} alt="" loading="lazy" />
+          </span>
+          <span className="course-benefits__bubble" aria-hidden="true">
+            <ChatCircleDots size={24} weight="fill" />
+          </span>
+        </div>
+      ),
+      action: (
+        <WhatsCta
+          message={`Olá! Tenho interesse no curso de História da Arte e gostaria de conversar com o professor ${firstName} antes de me matricular.`}
+          label="Marcar conversa"
+          size="sm"
+          variant="secondary"
+        />
+      ),
+    },
+    {
+      label: 'Quem dá as aulas',
+      title: 'Professores pesquisadores',
+      text: `As aulas ficam com ${teacherList}, pesquisadores com mestrado e doutorado em História e em Teoria da Arte.`,
+      visual: (
+        <div className="course-benefits__team" aria-hidden="true">
+          {HISTORIA_TEACHERS.map((teacher) => (
+            <span className="course-benefits__team-face" key={teacher.name}>
+              <img src={asset(teacher.photo)} alt="" loading="lazy" />
+            </span>
+          ))}
+        </div>
+      ),
+      action: (
+        <Button
+          label="Conhecer a equipe"
+          href="#professores"
+          size="sm"
+          variant="secondary"
+        />
+      ),
+    },
+  ];
+}
 
 /** Página de detalhe de curso: descrição, módulos, horários, preço e CTA. */
 export function CursoDetalhe({slug}: {slug: string}) {
@@ -350,6 +423,19 @@ export function CursoDetalhe({slug}: {slug: string}) {
         </div>
       </div>
 
+      {course.category === 'teorico' && (
+        <Section
+          kicker="Além das aulas"
+          title="O que vem junto com o curso"
+          className="course-benefits"
+        >
+          <BenefitCarousel
+            items={historiaBenefits()}
+            label="Vantagens do curso de História da Arte"
+          />
+        </Section>
+      )}
+
       <Timeline
         kicker="Conteúdo"
         title="Como o curso é estruturado"
@@ -432,7 +518,7 @@ export function CursoDetalhe({slug}: {slug: string}) {
       )}
 
       {course.category === 'teorico' && (
-        <Section kicker="Equipe" title="Quem dá as aulas">
+        <Section id="professores" kicker="Equipe" title="Quem dá as aulas">
           <div className="course-teachers">
             {HISTORIA_TEACHERS.map((teacher) => (
               <article className="course-teacher" key={teacher.name}>
@@ -496,19 +582,44 @@ export function CursoDetalhe({slug}: {slug: string}) {
       <section className={`course-cta course-cta--${course.category}`}>
         <div className="container course-cta__inner">
           <div className="course-cta__copy">
-            <span className="course-cta__eyebrow">Matrículas abertas o ano todo</span>
-            <Heading level={2} className="course-cta__headline">
-              Comece quando quiser.
-            </Heading>
-            <Text
-              type="large"
-              color="inherit"
-              display="block"
-              className="course-cta__lead"
-            >
-              O curso acompanha o seu ritmo, do primeiro traço à técnica
-              avançada. Venha fazer a primeira aula (experimental).
-            </Text>
+            {/* História da Arte abre em turma fechada e não tem aula
+                experimental (ver HISTORY_OF_ART em pricing.ts): a chamada
+                de entrada contínua dos cursos de ateliê não vale para ele. */}
+            {course.category === 'teorico' ? (
+              <>
+                <span className="course-cta__eyebrow">Turmas em datas específicas</span>
+                <Heading level={2} className="course-cta__headline">
+                  Entre na lista de espera.
+                </Heading>
+                <Text
+                  type="large"
+                  color="inherit"
+                  display="block"
+                  className="course-cta__lead"
+                >
+                  A turma abre em datas específicas ao longo do ano. Antes de
+                  se matricular, converse com o professor{' '}
+                  {HISTORIA_CONTACT.name.split(' ')[0]} e tire suas dúvidas
+                  sobre o curso.
+                </Text>
+              </>
+            ) : (
+              <>
+                <span className="course-cta__eyebrow">Matrículas abertas o ano todo</span>
+                <Heading level={2} className="course-cta__headline">
+                  Comece quando quiser.
+                </Heading>
+                <Text
+                  type="large"
+                  color="inherit"
+                  display="block"
+                  className="course-cta__lead"
+                >
+                  O curso acompanha o seu ritmo, do primeiro traço à técnica
+                  avançada. Venha fazer a primeira aula (experimental).
+                </Text>
+              </>
+            )}
             <div className="course-cta__action">
               <WhatsCta
                 message={enrollMessage}

@@ -77,6 +77,8 @@ export interface Course {
   featuredTitle?: string;
   /** Subtítulo pequeno exibido ao lado do título no carrossel de cursos em destaque da home. */
   featuredSubtitle?: string;
+  /** Versão do título da lista da home só para o celular, quando o título inteiro quebraria em duas linhas. */
+  featuredMobileTitle?: string;
   /** Categoria usada para colorir badges/tags nos cards e na página do curso. */
   category: CourseCategory;
   /**
@@ -251,6 +253,7 @@ export const COURSES: Course[] = [
     title: 'Desenho de Figura Humana',
     category: 'desenho',
     shortTitle: 'Desenho de Figura Humana',
+    featuredMobileTitle: 'Figura Humana',
     excerpt:
       'Proporção, volume e escorço: a mecânica do corpo estudada da observação à anatomia, com aulas de modelo vivo.',
     description: [
@@ -259,7 +262,8 @@ export const COURSES: Course[] = [
     ],
     audience: 'Adultos e adolescentes (consulte a idade mínima com a escola)',
     ageBadge: 'Consultar',
-    enrollment: 'Curso presencial: consulte as próximas turmas',
+    classLength: '2 horas por aula',
+    enrollment: 'Curso presencial: matrículas abertas o ano todo',
     modules: [
       {
         title: 'Módulo 1',
@@ -286,11 +290,10 @@ export const COURSES: Course[] = [
           'Quatro aulas de observação com modelo vivo consolidam construção, anatomia e técnica em estudos finalizados de figura humana.',
       },
     ],
-    pricingTier: 'consultar',
+    pricingTier: 'desenho-2h',
     cover: '/images/cursos/figura-humana/capa.webp',
     featuredCover: '/images/cursos/figura-humana/destaque.webp',
     ogImage: '/images/og/desenho-de-figura-humana.jpg',
-    priceNotes: ['Valores e condições sob consulta'],
     gallery: [
       '/images/cursos/figura-humana/galeria-1.webp',
       '/images/cursos/figura-humana/galeria-2.webp',
@@ -419,7 +422,8 @@ export const COURSES: Course[] = [
     ],
     audience: 'Adultos e adolescentes',
     ageBadge: 'Adultos e adolescentes',
-    enrollment: 'Curso presencial: consulte as próximas turmas',
+    classLength: '2 horas por aula',
+    enrollment: 'Curso presencial: matrículas abertas o ano todo',
     modules: [
       {
         title: 'Módulo 1',
@@ -446,8 +450,7 @@ export const COURSES: Course[] = [
           'Mix de produtos e fechamento da coleção, reunida em um book com croquis e desenhos planificados.',
       },
     ],
-    pricingTier: 'consultar',
-    priceNotes: ['Valores e condições sob consulta'],
+    pricingTier: 'desenho-2h',
     gallery: [],
   },
   {
@@ -468,7 +471,8 @@ export const COURSES: Course[] = [
     ],
     audience: 'Adultos e adolescentes',
     ageBadge: 'Adultos e adolescentes',
-    enrollment: 'Curso presencial: consulte as próximas turmas',
+    classLength: '2 horas por aula',
+    enrollment: 'Curso presencial: matrículas abertas o ano todo',
     modules: [
       {
         title: 'Módulo 1',
@@ -495,8 +499,7 @@ export const COURSES: Course[] = [
           'De esboços e storyboards à arte final, o projeto é preparado para reprodução e reunido numa proposta de sequência editorial.',
       },
     ],
-    pricingTier: 'consultar',
-    priceNotes: ['Valores e condições sob consulta'],
+    pricingTier: 'desenho-2h',
     gallery: [],
   },
   {
@@ -819,7 +822,7 @@ export const COURSES: Course[] = [
     pricingTier: 'consultar',
     priceNotes: [
       'R$ 460 por mês, à vista ou parcelado',
-      'Taxa de matrícula de R$ 120',
+      'Taxa de matrícula de R$ 120, com o guia impresso do curso incluso',
     ],
     cover: '/images/cursos/historia-da-arte/capa.webp',
     featuredCover: '/images/cursos/historia-da-arte/destaque.webp',

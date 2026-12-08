@@ -16,6 +16,8 @@ import {Badge, Blockquote, Button, Card, Divider, EmptyState, Heading, Text} fro
 import {Seo} from '../components/Seo';
 import {Section} from '../components/Section';
 import {NoteGrid, type Note} from '../components/NoteGrid';
+import {BenefitCarousel, type Benefit} from '../components/BenefitCarousel';
+import {GuideBooklet} from '../components/GuideBooklet';
 import {FactsSummary, type Fact} from '../components/FactsSummary';
 import {InCompanyFacts} from '../components/InCompanyFacts';
 import {FaqItem} from '../components/FaqItem';
@@ -106,6 +108,30 @@ const FACTS: Fact[] = [
   {icon: UsersThree, label: 'Participantes', value: '16 a 50 pessoas'},
   {icon: MapPin, label: 'Onde', value: 'Na empresa'},
   {icon: Chalkboard, label: 'Equipe', value: '1 condutor e 2 apoios'},
+];
+
+/** Exemplo de vantagens: na página de História da Arte cada uma tem ilustração própria. */
+const BENEFITS: Benefit[] = [
+  {
+    label: 'Incluso na matrícula',
+    title: 'Guia impresso',
+    text: 'Material didático com os conceitos e a bibliografia do curso.',
+    visual: <GuideBooklet src="/images/cursos/historia-da-arte/guia-livro.webp" />,
+  },
+  {
+    label: 'Antes de começar',
+    title: 'Conversa com o professor',
+    text: 'Para tirar dúvidas antes da matrícula.',
+    visual: <ChatCircleText size={64} weight="light" aria-hidden="true" />,
+    action: <Button label="Marcar conversa" size="sm" variant="secondary" />,
+  },
+  {
+    label: 'No blog',
+    title: 'Conteúdos do curso',
+    text: 'Textos sobre os temas das aulas.',
+    visual: <Notebook size={64} weight="light" aria-hidden="true" />,
+    action: <Button label="Ler no blog" href="/blog" size="sm" variant="secondary" />,
+  },
 ];
 
 const STEP_ICONS = [ChatCircleText, Notebook, Hammer, PresentationChart, ClipboardText];
@@ -279,6 +305,20 @@ export function Componentes() {
           <div className="coworking-highlights">
             <NoteGrid items={NOTES} columns={3} />
           </div>
+        </Specimen>
+        <Specimen
+          name="BenefitCarousel"
+          file="src/components/BenefitCarousel.tsx"
+          usage="Vantagens de um curso, um card por vantagem com ilustração, rótulo, título, texto e ação. Lado a lado no desktop, carrossel de lado até 860px. Em História da Arte."
+        >
+          <BenefitCarousel items={BENEFITS} label="Exemplo de vantagens" />
+        </Specimen>
+        <Specimen
+          name="GuideBooklet"
+          file="src/components/GuideBooklet.tsx"
+          usage="Material impresso como livro de capa dura: a capa do Figma num mockup gerado por scripts/book-mockup.py. Guia de História da Arte."
+        >
+          <GuideBooklet src="/images/cursos/historia-da-arte/guia-livro.webp" />
         </Specimen>
         <Specimen name="FactsSummary" file="src/components/FactsSummary.tsx" usage="Ficha de fatos de curso, Coworking e /sobre.">
           <FactsSummary items={FACTS} />

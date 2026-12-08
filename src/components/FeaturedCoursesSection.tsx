@@ -244,7 +244,18 @@ export function FeaturedCoursesSection() {
                   className={`featured-courses__link category-tint--${course.category}${index === 0 ? ' is-active' : ''}`}
                 >
                   <span className="featured-courses__link-title">
-                    {course.featuredTitle ?? course.shortTitle}
+                    {course.featuredMobileTitle ? (
+                      <>
+                        <span className="featured-courses__link-full">
+                          {course.featuredTitle ?? course.shortTitle}
+                        </span>
+                        <span className="featured-courses__link-short">
+                          {course.featuredMobileTitle}
+                        </span>
+                      </>
+                    ) : (
+                      (course.featuredTitle ?? course.shortTitle)
+                    )}
                     {course.featuredSubtitle ? (
                       <span className="featured-courses__link-subtitle">
                         {course.featuredSubtitle}
