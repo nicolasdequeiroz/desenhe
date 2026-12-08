@@ -19,7 +19,7 @@ import {CentralDaMarca} from './pages/CentralDaMarca';
 import {Componentes} from './pages/Componentes';
 import {NotFound} from './pages/NotFound';
 import {Redirect} from './components/Redirect';
-import {BLOG_POSTS, COURSES, IN_COMPANY_FORMATS} from './data';
+import {BLOG_POSTS, COLONIA_EDITIONS, COURSES, IN_COMPANY_FORMATS} from './data';
 
 /**
  * URLs do site antigo (Wix) → destino no site novo.
@@ -89,7 +89,11 @@ export const routes: RouteRecord[] = [
       {path: 'precos', element: <Precos />},
       {path: 'horarios', element: <Horarios />},
       {path: 'calendario', element: <Calendario />},
-      {path: 'colonia-de-ferias', element: <ColoniaDeFerias />},
+      // Uma página por edição da Colônia de Férias (ver src/data/colonia.ts).
+      ...COLONIA_EDITIONS.map((edition) => ({
+        path: edition.path.slice(1),
+        element: <ColoniaDeFerias path={edition.path} />,
+      })),
       {path: 'coworking-artistico', element: <CoworkingArtistico />},
       {path: 'in-company', element: <InCompany />},
       // Uma página por formato In Company, cada uma com HTML próprio, como nos cursos.

@@ -61,8 +61,6 @@ export interface FeaturedPromo {
   };
   /** Card com foto do destaque (hero no desktop, seção própria no mobile). */
   hero: {
-    /** Rótulo do selo acima do card. */
-    badge: string;
     /**
      * Imagem do card no desktop, em retrato 4:5 (ex.: 900×1125). Caminho
      * dentro de `public/`, passa por `asset()` na hora de renderizar.
@@ -94,7 +92,6 @@ export const COLONIA_INVERNO_2026: FeaturedPromo = {
   path: '/colonia-de-ferias',
   nav: {label: 'Colônia de Férias'},
   hero: {
-    badge: 'Em destaque',
     image: '/images/colonia/poster-hero.jpg',
     imageMobile: '/images/colonia/poster-hero-mobile.webp',
     imageAlt: 'Colônia de Férias de Inverno 2026, Desenhe, Curitiba',
@@ -106,13 +103,33 @@ export const COLONIA_INVERNO_2026: FeaturedPromo = {
   },
 };
 
+/**
+ * Colônia de Férias de verão (edição 2027), campanha "sol de recorte". Sai
+ * do destaque e do menu sozinha depois do último dia da segunda semana.
+ */
+export const COLONIA_VERAO_2027: FeaturedPromo = {
+  id: 'colonia-verao-2027',
+  path: '/colonia-de-ferias-de-verao',
+  until: '2027-01-22',
+  nav: {label: 'Colônia de Férias'},
+  hero: {
+    image: '/images/colonia/verao-2027-featured.webp',
+    imageMobile: '/images/colonia/verao-2027-featured-mobile.webp',
+    imageAlt: 'Colônia de Férias de Verão 2027 da Desenhe, em Curitiba: de 11 a 15 e de 18 a 22 de janeiro, para crianças de 6 a 12 anos',
+  },
+  summary: {
+    title: 'Colônia de Férias de Verão',
+    text: 'Duas semanas em janeiro de desenho, pintura, dobradura, recorte e colagem para crianças de 6 a 12 anos, com materiais e lanche inclusos.',
+    cta: 'Ver datas e valores',
+  },
+};
+
 /** Coworking artístico: aluguel de ateliê por hora. */
 export const COWORKING_PROMO: FeaturedPromo = {
   id: 'coworking-2026',
   path: '/coworking-artistico',
   nav: {label: 'Coworking'},
   hero: {
-    badge: 'Novidade',
     image: '/images/espaco/coworking-featured.webp',
     imageMobile: '/images/espaco/coworking-featured-mobile.webp',
     imageAlt: 'Coworking artístico da Desenhe, Curitiba',
@@ -130,7 +147,6 @@ export const IN_COMPANY_PROMO: FeaturedPromo = {
   path: '/in-company',
   nav: {label: 'In Company'},
   hero: {
-    badge: 'Novidade',
     image: '/images/in-company/in-company-featured.webp',
     imageMobile: '/images/in-company/in-company-featured-mobile.webp',
     imageAlt: 'Desenhe In Company: oficinas de arte para empresas em Curitiba',
@@ -149,7 +165,6 @@ export const EXPOSICAO_FIM_DE_ANO_2026: FeaturedPromo = {
   seal: true,
   nav: {label: 'Exposição de fim de ano'},
   hero: {
-    badge: 'Exposição',
     image: '/images/exposicao/exposicao-fim-de-ano-featured.webp',
     imageMobile: '/images/exposicao/exposicao-fim-de-ano-featured-mobile.webp',
     imageAlt:
@@ -188,6 +203,7 @@ const TODAY = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Sao_Paulo'}).
  * campanha com `until` vencido sai sozinha.
  */
 export const FEATURED_PROMOS: FeaturedPromo[] = [
+  COLONIA_VERAO_2027,
   EXPOSICAO_FIM_DE_ANO_2026,
   IN_COMPANY_PROMO,
   COWORKING_PROMO,

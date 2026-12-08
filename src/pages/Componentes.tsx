@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import {
   Camera,
   Chalkboard,
@@ -26,7 +26,9 @@ import {BlogCard} from '../components/BlogCard';
 import {CourseGallery} from '../components/CourseGallery';
 import {InCompanyFormatCard} from '../components/InCompanyFormatCard';
 import {WhatsCta} from '../components/WhatsCta';
-import {BLOG_POSTS, COURSES, IN_COMPANY_FORMATS, IN_COMPANY_STEPS} from '../data';
+import {PaperTapes} from '../components/PaperTapes';
+import {PaperSun} from '../components/PaperSun';
+import {BLOG_POSTS, COLONIA_VERAO_2027_PAGE, COURSES, IN_COMPANY_FORMATS, IN_COMPANY_STEPS, asset} from '../data';
 
 /**
  * Página escondida (fora do menu, do sitemap e do Google) com o inventário
@@ -290,6 +292,29 @@ export function Componentes() {
           <div className="coworking-faq">
             <FaqItem question="Precisa saber desenhar?" answer="Não. O método funciona com quem nunca desenhou." />
             <FaqItem question="Onde acontece?" answer="Na empresa, no evento ou no ateliê da Desenhe." />
+          </div>
+        </Specimen>
+        {COLONIA_VERAO_2027_PAGE.recorte && (
+          <Specimen
+            name="PaperTapes"
+            file="src/components/PaperTapes.tsx"
+            usage="Fitas de papel em loop, cruzadas em X, abaixo da primeira dobra da colônia de verão (campanha sol de recorte)."
+          >
+            <div
+              className="colonia-page--recorte ds-paper-tapes"
+              style={{'--recorte-papel-amarelo': `url(${asset('/images/colonia/recorte/papel-amarelo.webp')})`} as CSSProperties}
+            >
+              <PaperTapes {...COLONIA_VERAO_2027_PAGE.recorte.tapes} />
+            </div>
+          </Specimen>
+        )}
+        <Specimen
+          name="PaperSun"
+          file="src/components/PaperSun.tsx"
+          usage="Sol de recorte em peças soltas (miolo e raios), na primeira dobra e na faixa final da colônia de verão. Passe o mouse: o sol abre."
+        >
+          <div className="ds-paper-sun">
+            <PaperSun />
           </div>
         </Specimen>
         {course.strands && (

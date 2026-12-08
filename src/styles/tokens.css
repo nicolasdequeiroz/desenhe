@@ -65,6 +65,16 @@
   --color-colonia-verao: #f6a12b;
   --color-colonia-inverno: #6baaa1;
 
+  /* Campanha "sol de recorte" da Colônia de Verão 2027 (Figma, Social
+     Media, IDV 07). Amostras das fotos de papel do Magnific: valem só na
+     página da colônia de verão, nunca como cor de interface do site. O
+     coral é o tom médio do topo da foto (onde o fade da galeria chega); a
+     foto sai 6% mais escura que o original, no tom do vídeo da dobra. */
+  --color-recorte-coral: #ee6053;
+  --color-recorte-amarelo: #f9ca3e;
+  --color-recorte-laranja: #f88a37;
+  --color-recorte-vermelho: #d7463a;
+
   /* Tons esverdeados usados nos cartões de professores */
   --color-teacher-tone-1: #6baaa1;
   --color-teacher-tone-2: #b8cdb5;

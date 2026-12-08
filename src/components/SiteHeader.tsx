@@ -5,7 +5,13 @@ import {WhatsCta} from './WhatsCta';
 import {NavCoursesDropdown} from './NavCoursesDropdown';
 import {NavDropdown} from './NavDropdown';
 import {BrandLogo} from './BrandLogo';
-import {COURSES, FEATURED_PROMOS, IN_COMPANY_FORMATS, IN_COMPANY_MESSAGE} from '../data';
+import {
+  COLONIA_EDITIONS,
+  COURSES,
+  FEATURED_PROMOS,
+  IN_COMPANY_FORMATS,
+  IN_COMPANY_MESSAGE,
+} from '../data';
 
 const HORARIOS_ITEM = {to: '/horarios', label: 'Horários'};
 const PROFESSORES_ITEM = {to: '/professores', label: 'Professores'};
@@ -63,6 +69,13 @@ const MOBILE_NAV_ITEMS = [
 
 export function SiteHeader() {
   const {pathname} = useLocation();
+  // Página de uma edição da Colônia de Férias: veste a roupa do curso
+  // infantil, então o botão do header ganha a cor dele. A edição com a
+  // campanha "sol de recorte" abre em papel coral: ali o header flutua por
+  // cima da dobra como na home (transparente no topo, ganha fundo ao
+  // rolar); a de dobra escura não flutua.
+  const colonia = COLONIA_EDITIONS.find((edition) => edition.path === pathname);
+  const coloniaPaper = Boolean(colonia?.recorte);
   // A home, o Sobre, os Preços, as páginas de curso e os posts do blog deixam o header flutuar
   // por cima do conteúdo (transparente no topo, ganha fundo ao rolar), em vez
   // de empurrar tudo com uma faixa opaca.
@@ -72,6 +85,7 @@ export function SiteHeader() {
     pathname === '/precos' ||
     pathname === '/coworking-artistico' ||
     pathname.startsWith('/in-company') ||
+    coloniaPaper ||
     /^\/cursos\/[^/]+$/.test(pathname) ||
     // Post do blog: a capa sangra até o topo, por trás do header.
     /^\/blog\/[^/]+$/.test(pathname);
@@ -80,13 +94,17 @@ export function SiteHeader() {
   const alwaysScrolled = pathname === '/precos';
   // Nas páginas In Company o CTA do header vira pedido de proposta.
   const empresas = pathname.startsWith('/in-company');
+  // Na Colônia de Férias ele vira reserva de vaga.
   const ctaMessage = empresas
     ? IN_COMPANY_MESSAGE
-    : 'Olá! Gostaria de mais informações sobre os cursos da Desenhe.';
-  const ctaLabel = empresas ? 'Peça uma proposta' : 'Matricule-se';
+    : colonia
+      ? `Olá! Quero inscrever meu filho(a) na ${colonia.whatsappName} da Desenhe.`
+      : 'Olá! Gostaria de mais informações sobre os cursos da Desenhe.';
+  const ctaLabel = empresas ? 'Peça uma proposta' : colonia ? 'Reserve a vaga' : 'Matricule-se';
   // Na página de um curso o botão do header veste a cor da categoria dele,
   // como o botão principal da própria página (ver .site-header--course).
   const course = COURSES.find((c) => pathname === `/cursos/${c.slug}`);
+  const courseCategory = course?.category ?? (colonia ? 'infantil' : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -115,7 +133,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`site-header${overlay ? ' site-header--overlay' : ''}${scrolled || alwaysScrolled ? ' site-header--scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}${course ? ` site-header--course course-page--${course.category}` : ''}`}
+      className={`site-header${overlay ? ' site-header--overlay' : ''}${scrolled || alwaysScrolled ? ' site-header--scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}${coloniaPaper ? ' site-header--paper' : ''}${courseCategory ? ` site-header--course course-page--${courseCategory}` : ''}`}
     >
       <div className="container site-header__inner">
         <button

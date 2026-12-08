@@ -38,7 +38,6 @@ export function FeaturedPromoCard({
   const [openEvent, setOpenEvent] = useState<FeaturedPromo | null>(null);
   const [index, setIndex] = usePromoRotation(promos.length, paused);
   const touchStartX = useRef<number | null>(null);
-  const active = promos[index];
 
   const go = (step: number) =>
     setIndex((index + step + promos.length) % promos.length);
@@ -81,7 +80,8 @@ export function FeaturedPromoCard({
             <CaretLeft size={12} weight="bold" aria-hidden="true" />
           </button>
         )}
-        <span className="hero__gallery-badge">{active.hero.badge}</span>
+        {/* Selo fixo: toda campanha do carrossel é "Destaque". */}
+        <span className="hero__gallery-badge">Destaque</span>
         {arrows && (
           <button
             type="button"

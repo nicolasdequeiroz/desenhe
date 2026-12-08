@@ -492,6 +492,13 @@ body {
   color: var(--color-text-primary);
 }
 
+/* Sobre o papel coral da colônia de verão, o bege a 82% some: o menu entra
+   no bege cheio enquanto o header está transparente. */
+.site-header--paper.site-header--overlay:not(.site-header--scrolled) .site-header__nav-link,
+.site-header--paper.site-header--overlay:not(.site-header--scrolled) .site-nav-dropdown__trigger {
+  color: var(--color-text-primary);
+}
+
 .site-nav-dropdown__chevron {
   transition: transform var(--duration-fast);
 }
@@ -5306,8 +5313,12 @@ button.promo-summary__link {
   opacity: 0.85;
 }
 
-/* O botão vem logo abaixo do texto, dentro do próprio bloco de cópia. */
+/* O botão vem logo abaixo do texto, dentro do próprio bloco de cópia.
+   Com dois botões, ficam lado a lado com o respiro padrão entre eles. */
 .course-cta__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
   margin-top: var(--spacing-6);
 }
 
@@ -6692,6 +6703,11 @@ button.promo-summary__link {
   --category-color: var(--color-category-pintura);
 }
 
+/* Pacotes da Colônia de Férias (mesmo card, na cor do curso infantil). */
+.pricing-card--infantil {
+  --category-color: var(--color-category-infantil);
+}
+
 .pricing-card--course {
   box-shadow: inset 0 4px 0 var(--category-color);
 }
@@ -6782,6 +6798,21 @@ button.promo-summary__link {
    título completo. Descola um pouco do título. */
 .pricing-card__head .badge {
   margin-bottom: var(--spacing-2);
+}
+
+/* Nome e selo na mesma linha: o nome à esquerda, o selo à direita,
+   encostado no topo do nome. */
+.pricing-card__title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  align-self: stretch;
+}
+
+.pricing-card__title-row .badge {
+  flex-shrink: 0;
+  margin-bottom: 0;
 }
 
 .pricing-card__hero {
@@ -7397,20 +7428,6 @@ button.promo-summary__link {
   color: color-mix(in srgb, var(--color-accent) 45%, var(--brand-bege));
 }
 
-/* Lista de itens dos pacotes da Colônia de Férias (ver ColoniaDeFerias). */
-.pricing-card__features {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--spacing-4);
-}
-
-.pricing-card__feature {
-  display: flex;
-  align-items: flex-start;
-}
-
 .pricing-notes {
   margin-top: clamp(var(--spacing-10), 8vw, 96px);
 }
@@ -7750,8 +7767,9 @@ button.promo-summary__link {
 /* ---------- Colônia de Férias ---------- */
 
 /*
- * A colônia é um curso infantil: a página inteira gira em torno do amarelo
- * da categoria (etiqueta de data, ícones dos destaques, faixa de fechamento).
+ * Primeira dobra da colônia (o resto da página usa os componentes da página
+ * de curso infantil, ver ColoniaDeFerias.tsx). Gira em torno do amarelo da
+ * categoria: etiqueta de data e ícones da ficha.
  */
 .colonia-page {
   --colonia-color: var(--color-category-infantil);
@@ -7764,6 +7782,14 @@ button.promo-summary__link {
   padding-top: clamp(var(--spacing-10), 7vw, 88px);
   padding-bottom: clamp(var(--spacing-10), 7vw, 88px);
   column-gap: clamp(var(--spacing-8), 5vw, 72px);
+}
+
+/* No desktop, texto e cartaz dividem a dobra ao meio (no .course-hero
+   padrão a coluna de texto é maior). Abaixo de 900px tudo empilha. */
+@media (min-width: 901px) {
+  .colonia-page .course-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .colonia-page .course-hero__intro {
@@ -7795,6 +7821,24 @@ button.promo-summary__link {
   box-shadow: 0 24px 60px color-mix(in srgb, #000 45%, transparent);
 }
 
+/* Cartaz animado (vídeo quadrado em loop): a moldura segue o formato do
+   vídeo, sem corte, em qualquer largura. */
+.colonia-hero__poster--square {
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  /* Mesmo canto das imagens de .course-hero: o invólucro é um div, então a
+     regra `.course-hero img` não o alcança. */
+  border-radius: var(--radius-container);
+}
+
+.colonia-hero__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Etiqueta de data no lugar do kicker de texto puro: pílula com um ponto na
    cor da colônia. */
 .colonia-hero__badge {
@@ -7819,64 +7863,10 @@ button.promo-summary__link {
   background: var(--colonia-color);
 }
 
-/* Painel de informações essenciais: moldura de fios internos como
-   .course-facts / .contact-frame, com um ícone e o rótulo na cor da
-   colônia por linha. */
-.colonia-facts {
-  align-self: stretch;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: var(--spacing-2) 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-container);
-  overflow: hidden;
-  background: color-mix(in srgb, var(--colonia-color) 5%, transparent);
-}
-
-.colonia-facts__item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-3);
-  padding: var(--spacing-4) var(--spacing-5);
-  border-top: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-}
-
-.colonia-facts__item:nth-child(-n + 2) {
-  border-top: none;
-}
-
-.colonia-facts__item:nth-child(odd) {
-  border-left: none;
-}
-
-.colonia-facts__icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--colonia-color);
-}
-
-.colonia-facts__text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.colonia-facts__label {
-  font-size: var(--text-size-tiny);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--colonia-color);
-}
-
-.colonia-facts__value {
-  margin: 0;
-  font-family: var(--font-family-body);
-  line-height: 1.45;
-  color: var(--color-text-primary);
+/* "Resumo da colônia" (o bloco de resumo das páginas de curso) logo abaixo
+   da primeira dobra: o respiro de cima já vem do padding da dobra. */
+.colonia-hero + .colonia-summary {
+  padding-top: 0;
 }
 
 @media (max-width: 900px) {
@@ -7891,202 +7881,728 @@ button.promo-summary__link {
     aspect-ratio: 16 / 10;
     max-height: 420px;
   }
-}
 
-@media (max-width: 520px) {
-  .colonia-facts {
-    grid-template-columns: 1fr;
-  }
-
-  .colonia-facts__item {
-    border-left: none;
-  }
-
-  .colonia-facts__item:nth-child(2) {
-    border-top: 1px solid var(--color-border);
+  /* O cartaz animado não aceita corte (título e datas encostam nas bordas):
+     fica quadrado e centralizado, no limite de altura de sempre. */
+  .colonia-hero__poster--square {
+    aspect-ratio: 1 / 1;
+    width: min(100%, 420px);
+    justify-self: center;
   }
 }
 
-.colonia-gallery {
+/* ---------- Colônia de Verão 2027: identidade "sol de recorte" ---------- */
+
+/*
+ * Campanha da colônia de verão (Figma, Social Media, IDV 07): tudo parece
+ * feito numa mesa da colônia, com papel, tesoura e cola. O coral é sempre a
+ * foto do papel (com fibra e luz), nunca chapado; texto corrido mora numa
+ * folha ou tira de papel amarelo, em café; a sombra é só a do papel colado,
+ * curta. Vale só nesta página (.colonia-page--recorte); as fotos chegam
+ * pelas variáveis --recorte-papel-* do componente, por causa do BASE_PATH.
+ */
+@font-face {
+  /* Unbounded Bold só com os algarismos, a barra e a meia-risca: é a fonte
+     das datas da campanha. Fora da colônia, número grande segue em Manrope. */
+  font-family: 'Unbounded Datas';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/unbounded-700-datas.woff2') format('woff2');
+}
+
+.colonia-page--recorte {
+  --recorte-sombra: 0 2px 4px color-mix(in srgb, #000 24%, transparent);
+}
+
+/* Primeira dobra em papel coral, de ponta a ponta. Os retalhos ficam numa
+   camada própria que corta o que passa da borda; a dobra em si não corta,
+   porque as tiras das semanas saem pela borda de baixo. */
+.colonia-paper {
+  /* Linha central da fita vermelha (.paper-tape--vermelha), medida da borda
+     de baixo da dobra: no meio da tela (`--seam-y`, para baixo é positivo) e
+     quanto ela sobe ou desce até cada lateral (`--seam-tilt` = tan(giro) x
+     50vw). Mudou a posição ou o giro da fita, mude aqui também. */
+  --seam-y: -12px;
+  --seam-tilt: 2.62vw;
+  --seam-ext: 160px;
+  position: relative;
+  isolation: isolate;
+  /* O header flutua por cima desta dobra (fixed): o papel começa no topo da
+     tela e o conteúdo desce o mesmo piso de .course-deck. */
+  padding-top: clamp(88px, 7vw, 96px);
+}
+
+/* O papel coral fica numa camada própria, um pouco mais comprida que a
+   dobra e cortada em diagonal pela linha da fita vermelha: a troca do coral
+   para o fundo escuro acontece sempre por baixo da fita, em qualquer
+   largura, e nunca aparece como um corte reto ao lado dela. */
+.colonia-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--seam-ext));
+  z-index: -1;
+  background-color: var(--color-recorte-coral);
+  background-image: var(--recorte-papel-coral);
+  background-size: cover;
+  background-position: center top;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--seam-ext) + var(--seam-y) + var(--seam-tilt)),
+    0 calc(100% - var(--seam-ext) + var(--seam-y) - var(--seam-tilt))
+  );
+  pointer-events: none;
+}
+
+/* Sol de recorte da dobra: nasce no canto de baixo à direita, por trás das
+   fitas. A camada repete o recorte diagonal do papel, então a parte de
+   baixo do sol some sob a fita vermelha em vez de cair no fundo escuro.
+   `--sun-cut` é quanto da altura do sol fica abaixo da linha da fita
+   (altura do quadro = 0.864 x largura). */
+.colonia-paper__sun {
+  --sun-w: clamp(560px, 56vw, 920px);
+  --sun-cut: 0.2;
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--seam-ext));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--seam-ext) + var(--seam-y) + var(--seam-tilt)),
+    0 calc(100% - var(--seam-ext) + var(--seam-y) - var(--seam-tilt))
+  );
+  pointer-events: none;
+}
+
+.colonia-paper__sun .paper-sun {
+  position: absolute;
+  right: calc(-1 * clamp(var(--spacing-8), 4vw, var(--spacing-12) * 2));
+  bottom: calc(var(--seam-ext) - var(--seam-y) - var(--sun-w) * 0.864 * var(--sun-cut));
+  width: var(--sun-w);
+}
+
+/* A grade cobre a dobra toda, por cima do sol: só a folha recebe o mouse,
+   para o hover chegar aos raios na área vazia ao lado. */
+.colonia-paper__grid {
+  pointer-events: none;
+}
+
+.colonia-paper__grid > * {
+  pointer-events: auto;
+}
+
+.colonia-paper__scraps {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.colonia-scrap {
+  position: absolute;
+  height: auto;
+}
+
+.colonia-scrap--tira-amarela {
+  top: -28px;
+  left: -64px;
+  width: 289px;
+  rotate: -9deg;
+}
+
+.colonia-scrap--tira-rosa {
+  top: 34px;
+  left: -36px;
+  width: 215px;
+  rotate: 16deg;
+}
+
+.colonia-scrap--caracol {
+  top: 58px;
+  left: 196px;
+  width: 71px;
+  rotate: -12deg;
+}
+
+.colonia-scrap--tira-laranja {
+  top: -18px;
+  right: -92px;
+  width: 299px;
+  rotate: 8deg;
+}
+
+.colonia-scrap--triangulo-amarelo {
+  top: 26px;
+  right: 40px;
+  width: 157px;
+  rotate: -18deg;
+}
+
+.colonia-scrap--sobra {
+  top: 22px;
+  right: 236px;
+  width: 64px;
+  rotate: 24deg;
+}
+
+.colonia-paper__grid {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(var(--spacing-8), 5vw, 72px);
+  padding-top: clamp(var(--spacing-6), 3vw, var(--spacing-10));
+  padding-bottom: clamp(var(--spacing-12), 7vw, 96px);
 }
 
-.colonia-gallery__item {
-  margin: 0;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-container);
-}
-
-.colonia-gallery__item img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--duration-slow) ease;
-}
-
-.colonia-gallery__item:hover img {
-  transform: scale(1.03);
-}
-
-@media (max-width: 760px) {
-  .colonia-gallery {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.colonia-highlights {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-5);
-  margin-top: clamp(var(--spacing-8), 5vw, 56px);
-}
-
-.colonia-highlight {
+/* Folha de papel amarelo colada no coral: é onde o texto mora (café sobre
+   amarelo). Um leve giro tira a cara de caixa de interface. */
+.colonia-paper__sheet {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--spacing-3);
-  padding: var(--spacing-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-container);
-  background: var(--color-background-card);
+  gap: var(--spacing-4);
+  padding: clamp(var(--spacing-6), 4vw, var(--spacing-10));
+  padding-top: clamp(var(--spacing-8), 4vw, var(--spacing-12));
+  border-radius: var(--radius-inner);
+  background-color: var(--color-recorte-amarelo);
+  background-image: var(--recorte-papel-amarelo);
+  background-size: cover;
+  color: var(--brand-cafe);
+  box-shadow: var(--recorte-sombra);
+  rotate: -1deg;
 }
 
-.colonia-highlight__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-element);
-  background: color-mix(in srgb, var(--colonia-color) 16%, transparent);
-  color: var(--colonia-color);
-}
-
-@media (max-width: 760px) {
-  .colonia-highlights {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Pacote em destaque no meio da grade de preços: mesmo tratamento do card
-   de dúvidas em /precos (ver .note-grid__item--cta), borda e fundo na cor
-   de realce em vez do outline neutro dos outros dois cards. */
-.pricing-card--highlight {
-  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-background-card));
+/* Faixa vermelha com fios bege em cima e embaixo, colada na borda de cima
+   da folha como um pedaço de fita: a única faixa da peça. */
+.colonia-paper__band {
+  position: absolute;
+  top: 0;
+  left: clamp(var(--spacing-6), 4vw, var(--spacing-10));
+  translate: 0 -50%;
+  padding: var(--spacing-2) var(--spacing-5);
+  border-radius: var(--radius-inner);
+  background: var(--color-recorte-vermelho);
+  box-shadow: var(--recorte-sombra);
+  border-block: 2px solid var(--brand-bege);
+  color: var(--brand-bege);
+  font-family: var(--font-family-body);
+  font-size: var(--text-size-small);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  rotate: 2deg;
 }
 
 /*
- * Faixa de fechamento da página, na linha da .course-cta das páginas de
- * curso: cor da colônia escurecida contra o fundo, título grande, cartão
- * de fatos e um único CTA forte.
+ * "Colônia de Férias:" não quebra (cada linha do título é um bloco sem
+ * quebra). Em Courier a linha mede cerca de 11 vezes o corpo, então o
+ * tamanho desce na escala de títulos conforme a folha estreita: h2 na
+ * folha de meia tela larga, h3 na meia tela estreita e no celular pequeno,
+ * display quando a folha ocupa a largura toda.
  */
-.colonia-cta {
-  padding-block: clamp(56px, 8vw, 96px);
-  background: color-mix(in srgb, var(--colonia-color) 82%, var(--color-background-body));
-  color: var(--color-text-primary);
-}
-
-.colonia-cta__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-  gap: clamp(var(--spacing-6), 5vw, 64px);
-  align-items: center;
-}
-
-.colonia-cta__media img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: var(--radius-container);
-  border: 1px solid color-mix(in srgb, #fff 22%, transparent);
-}
-
-.colonia-cta__copy {
-  max-width: 560px;
-}
-
-.colonia-cta__eyebrow {
-  display: inline-block;
-  margin-bottom: var(--spacing-3);
-  font-family: var(--font-family-body);
-  font-size: var(--text-size-tiny);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
-.colonia-cta__title {
+.colonia-paper__title {
   margin: 0;
   color: inherit;
-  font-family: var(--font-family-heading);
-  font-size: var(--heading-display);
+  font-size: var(--heading-h2);
   line-height: 1.05;
-  font-weight: 700;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-wrap: balance;
 }
 
-.colonia-cta__lead {
-  margin-top: var(--spacing-4);
-  max-width: 460px;
-  opacity: 0.88;
+.colonia-paper__title-line {
+  display: block;
+  white-space: nowrap;
 }
 
-.colonia-cta__facts {
+@media (max-width: 1199px) {
+  .colonia-paper__title {
+    font-size: var(--heading-h3);
+  }
+}
+
+.colonia-paper__prose {
+  margin: 0;
+  color: inherit;
+}
+
+.colonia-paper__prose p {
+  color: inherit;
+}
+
+/* O vídeo vira mais um papel colado: canto do container e sombra curta,
+   no lugar da moldura e da sombra longa do fundo escuro. */
+.colonia-paper .colonia-hero__poster {
+  border: 0;
+  box-shadow: var(--recorte-sombra);
+  rotate: 1.5deg;
+}
+
+/* Tiras das semanas dentro da folha amarela: papel laranja (o das tiras e
+   raios da campanha, para não sumir no amarelo), rótulo em Courier e datas
+   em Unbounded, em café. */
+.colonia-weeks {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-5) var(--spacing-8);
-  margin: var(--spacing-6) 0 0;
-  padding-top: var(--spacing-5);
-  border-top: 1px solid color-mix(in srgb, #fff 22%, transparent);
-}
-
-.colonia-cta__fact {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.colonia-cta__fact dt {
-  font-family: var(--font-family-body);
-  font-size: var(--text-size-tiny);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.colonia-cta__fact dd {
+  gap: var(--spacing-3) var(--spacing-4);
   margin: 0;
-  font-family: var(--font-family-heading);
-  font-size: var(--text-size-regular);
+  padding: 0;
+  list-style: none;
 }
 
-.colonia-cta__action {
+.colonia-weeks__strip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-inner);
+  background: var(--color-recorte-laranja);
+  color: var(--brand-cafe);
+  box-shadow: var(--recorte-sombra);
+  rotate: -1.5deg;
+}
+
+.colonia-weeks__strip:nth-child(2) {
+  rotate: 1deg;
+}
+
+.colonia-weeks__label {
+  font-family: var(--font-family-heading);
+  font-size: var(--text-size-small);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.colonia-weeks__dates {
+  font-family: 'Unbounded Datas', var(--font-family-body);
+  font-size: var(--heading-h4);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* A ficha abre logo abaixo da dobra coral, com o respiro de volta (a regra
+   .colonia-hero + .colonia-summary zera o de cima na dobra escura). */
+.colonia-paper + .colonia-summary {
+  padding-top: clamp(var(--spacing-10), 6vw, 72px);
+}
+
+/*
+ * Fitas de papel em loop (PaperTapes), cruzadas em X sobre a borda de baixo
+ * da dobra coral: a vermelha (fatos, com fios bege como a faixa VERÃO 2027
+ * do Figma) corre para a direita por trás; a amarela (atividades, em
+ * Courier) corre para a esquerda por cima. Os sóis de giz da logo separam
+ * os itens. Cada fita é mais larga que a tela para o giro não mostrar a
+ * ponta; a seção corta o excesso só na horizontal.
+ */
+.paper-tapes {
+  position: relative;
+  z-index: 1;
+  height: 168px;
+  margin-top: -96px;
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+.paper-tape {
+  position: absolute;
+  top: 50%;
+  left: -5%;
+  width: 110%;
+  overflow: hidden;
+  box-shadow: var(--recorte-sombra);
+  translate: 0 -50%;
+}
+
+.paper-tape--vermelha {
+  rotate: 3deg;
+  border-block: 2px solid var(--brand-bege);
+  background: var(--color-recorte-vermelho);
+  color: var(--brand-bege);
+}
+
+.paper-tape--amarela {
+  rotate: -2.5deg;
+  background-color: var(--color-recorte-amarelo);
+  background-image: var(--recorte-papel-amarelo);
+  background-size: 500px auto;
+  color: var(--brand-cafe);
+}
+
+.paper-tape__track {
+  display: flex;
+  width: max-content;
+  animation: paper-tape-run 48s linear infinite;
+}
+
+.paper-tape--vermelha .paper-tape__track {
+  animation-duration: 56s;
+  animation-direction: reverse;
+}
+
+.paper-tape__run {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-tape__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-6);
+  padding-inline-end: var(--spacing-6);
+  white-space: nowrap;
+}
+
+.paper-tape--amarela .paper-tape__item {
+  padding-block: var(--spacing-3);
+  font-family: var(--font-family-heading);
+  font-size: var(--heading-h4);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.paper-tape--vermelha .paper-tape__item {
+  padding-block: var(--spacing-2);
+  font-family: var(--font-family-body);
+  font-size: var(--text-size-regular);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.paper-tape__sun {
+  width: 32px;
+  height: 32px;
+}
+
+.paper-tape--vermelha .paper-tape__sun {
+  width: 24px;
+  height: 24px;
+}
+
+/* As duas cópias são iguais: andar metade da trilha emenda o loop. */
+@keyframes paper-tape-run {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Em tela estreita o X fica fechado demais e a fita de cima esconde a de
+   baixo: as duas descem em faixas próprias, ainda giradas em sentidos
+   opostos. */
+@media (max-width: 700px) {
+  .paper-tapes {
+    height: 176px;
+    margin-top: -40px;
+  }
+
+  .paper-tape--vermelha {
+    top: 30%;
+    rotate: 2deg;
+  }
+
+  /* Mesma conta da linha da fita no celular: centro a 30% de 176px, 40px
+     acima da borda da dobra, com 2 graus de giro. */
+  .colonia-paper {
+    --seam-y: 12.8px;
+    --seam-tilt: 1.75vw;
+  }
+
+  .paper-tape--amarela {
+    top: 68%;
+    rotate: -2deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-tape__track {
+    animation: none;
+  }
+}
+
+/* Amostra em /componentes: sobre o coral chapado, sem avançar sobre o
+   bloco de cima. */
+.ds-paper-tapes {
+  border-radius: var(--radius-container);
+  background: var(--color-recorte-coral);
+  overflow: clip;
+}
+
+.ds-paper-tapes .paper-tapes {
+  margin-top: 0;
+}
+
+/* Em /componentes, o sol nasce da borda de baixo de um retalho coral. */
+.ds-paper-sun {
+  display: flex;
+  justify-content: center;
+  height: 300px;
+  border-radius: var(--radius-container);
+  background: var(--color-recorte-coral);
+  overflow: clip;
+}
+
+.ds-paper-sun .paper-sun {
+  flex: none;
+  width: 480px;
   margin-top: var(--spacing-6);
 }
 
-@media (max-width: 860px) {
-  .colonia-cta__inner {
-    grid-template-columns: 1fr;
+/* A ficha abre abaixo das fitas, que avançam sobre o fundo escuro. */
+.paper-tapes + .colonia-summary {
+  padding-top: clamp(var(--spacing-6), 4vw, var(--spacing-12));
+}
+
+/* O arco de trabalhos vem logo depois da ficha, que já tem respiro embaixo:
+   menos espaço em cima que na página Sobre e uma folga embaixo, antes da
+   faixa escura de "Como funciona". */
+.colonia-page .works-arc-section {
+  padding-block: clamp(var(--spacing-8), 5vw, var(--spacing-12))
+    clamp(var(--spacing-10), 6vw, calc(var(--spacing-10) * 2));
+}
+
+/* Faixa final em papel coral, com o texto na folha amarela. */
+.course-cta--recorte {
+  position: relative;
+  overflow: clip;
+  /* Tamanho fixo pela largura (e não cover), para casar grão a grão com o
+     espelho do papel no fim da galeria logo acima. */
+  background: var(--recorte-papel-coral) center top / max(100%, 1600px) auto
+    no-repeat var(--color-recorte-coral);
+  color: var(--brand-cafe);
+}
+
+.course-cta--recorte .course-cta__inner {
+  position: relative;
+}
+
+.course-cta--recorte .course-cta__copy {
+  max-width: 600px;
+}
+
+.course-cta--recorte .colonia-paper__sheet {
+  display: block;
+}
+
+.course-cta--recorte .course-cta__eyebrow {
+  font-family: var(--font-family-heading);
+  opacity: 1;
+}
+
+.course-cta--recorte .course-cta__lead {
+  opacity: 1;
+}
+
+/* O sol de recorte nasce do canto de baixo à direita, cortado pelas bordas
+   da faixa. A ponta esquerda dos raios (cortada na foto) fica sob a folha. */
+.course-cta--recorte .colonia-paper__sheet {
+  z-index: 1;
+}
+
+.course-cta--recorte .paper-sun {
+  position: absolute;
+  z-index: 0;
+  top: clamp(var(--spacing-4), 3vw, var(--spacing-10));
+  right: calc(-1 * clamp(var(--spacing-10), 6vw, var(--spacing-12) * 2.5));
+  width: clamp(560px, 60vw, 900px);
+}
+
+/* Empilhado, o sol vem embaixo da folha, mais largo que a tela e cortado
+   pelas duas laterais e pela borda de baixo da faixa. */
+@media (max-width: 900px) {
+  .course-cta--recorte {
+    padding-bottom: 0;
   }
 
-  .colonia-cta__media {
-    order: 2;
+  .course-cta--recorte .paper-sun {
+    --sun-w: 150vw;
+    position: relative;
+    top: auto;
+    right: auto;
+    left: 50%;
+    width: var(--sun-w);
+    margin-top: calc(-1 * var(--spacing-4));
+    /* Mostra só os 62% de cima do quadro (altura = 0.864 x largura). */
+    margin-bottom: calc(var(--sun-w) * -0.33);
+    translate: -50% 0;
+  }
+}
+
+/* ---------- Sol de recorte (PaperSun) ---------- */
+
+/* Cada peça é um recorte de papel solto: o hover abre o sol, os raios
+   saem na própria direção com um giro pequeno e o miolo gira um pouco. */
+.paper-sun {
+  --recorte-sombra: 0 2px 4px color-mix(in srgb, #000 24%, transparent);
+  --sun-open: 4cqi;
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1856 / 1604;
+  pointer-events: none;
+}
+
+.paper-sun__piece {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  filter: drop-shadow(var(--recorte-sombra));
+  pointer-events: auto;
+  user-select: none;
+  transition:
+    translate var(--duration-slow) cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate var(--duration-slow) cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale var(--duration-slow) cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* O raio gira pela ponta que encosta no miolo, não pelo meio. */
+.paper-sun__piece--ray {
+  transform-origin: calc(50% - var(--dx) * 50%) calc(50% - var(--dy) * 50%);
+  transition-delay: calc(var(--i) * 12ms);
+}
+
+.paper-sun:hover .paper-sun__piece--ray {
+  translate: calc(var(--dx) * var(--sun-open)) calc(var(--dy) * var(--sun-open));
+  rotate: calc(var(--turn) * 4deg);
+}
+
+.paper-sun:hover .paper-sun__piece--core {
+  rotate: 12deg;
+  scale: 1.04;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-sun__piece {
+    transition: none;
   }
 
-  .colonia-cta__media img {
-    aspect-ratio: 16 / 10;
+  .paper-sun:hover .paper-sun__piece {
+    translate: none;
+    rotate: none;
+    scale: none;
+  }
+}
+
+/* A galeria escura chega no papel da faixa, como chega na cor do curso
+   nas outras páginas. O fade revela o mesmo papel espelhado na vertical: a
+   última linha da galeria é a primeira linha da foto da faixa, então a
+   textura atravessa a costura sem corte. */
+.colonia-page--recorte .section--muted:has(+ .course-cta) {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-background-muted);
+}
+
+.colonia-page--recorte .section--muted:has(+ .course-cta)::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: var(--course-cta-fade);
+  /* O box inteiro vira de cabeça para baixo, então o degradê é escrito
+     ao contrário: na tela, ele sai do escuro em cima e some embaixo. */
+  background:
+    linear-gradient(to top, var(--color-background-muted), transparent),
+    var(--recorte-papel-coral) center top / max(100%, 1600px) auto no-repeat
+      var(--color-recorte-coral);
+  scale: 1 -1;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .colonia-paper__grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--spacing-4);
+  }
+
+  .colonia-paper__title {
+    font-size: var(--heading-display);
+  }
+
+  /* Empilhado, o sol nasce embaixo da folha, mais largo que a tela e
+     cortado pelas laterais e pela fita vermelha; a grade abre o espaço. */
+  .colonia-paper__grid {
+    padding-bottom: 58vw;
+  }
+
+  .colonia-paper__sun {
+    --sun-w: 150vw;
+    --sun-cut: 0.36;
+  }
+
+  .colonia-paper__sun .paper-sun {
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  /* No celular os cantos de cima ficam atrás do header: os retalhos descem
+     para as laterais, saindo da borda da tela por cima da beirada da folha
+     (só a margem dela, nunca o texto), em alturas diferentes. */
+  .colonia-paper__scraps {
+    z-index: 1;
+  }
+
+  .colonia-scrap {
+    scale: 0.6;
+    transform-origin: center;
+  }
+
+  .colonia-scrap--tira-amarela {
+    top: 24%;
+    left: -212px;
+    rotate: 12deg;
+  }
+
+  .colonia-scrap--tira-rosa {
+    top: 52%;
+    left: -152px;
+    rotate: -14deg;
+  }
+
+  .colonia-scrap--caracol {
+    top: 38%;
+    left: -38px;
+    rotate: -30deg;
+  }
+
+  .colonia-scrap--tira-laranja {
+    top: 14%;
+    right: -216px;
+    rotate: -10deg;
+  }
+
+  .colonia-scrap--triangulo-amarelo {
+    top: 44%;
+    right: -106px;
+    rotate: 70deg;
+  }
+
+  .colonia-scrap--sobra {
+    top: 64%;
+    right: -30px;
+    rotate: -20deg;
+  }
+}
+
+@media (max-width: 430px) {
+  .colonia-paper__title {
+    font-size: var(--heading-h3);
+  }
+}
+
+/* Abaixo de 360px nem o menor tamanho cabe: a linha volta a quebrar em vez
+   de vazar da folha. */
+@media (max-width: 359px) {
+  .colonia-paper__title-line {
+    white-space: normal;
   }
 }
 
