@@ -64,39 +64,29 @@ execução do workflow já muda isso sozinha (`configure-pages` com
 Para reproduzir na sua máquina exatamente o que o CI faz:
 
 ```bash
-BASE_PATH=/desenhe/ npm run build:deploy   # build + 404.html + .nojekyll, em dist/
+BASE_PATH=/ npm run build:deploy   # build + 404.html + .nojekyll, em dist/
 npm run preview                            # serve o resultado
 ```
 
 O `BASE_PATH` é o caminho em que o site é servido. Ele mora numa linha só, no
-`env` do workflow, e é o **único** lugar a mudar no dia do domínio próprio.
+`env` do workflow, e hoje vale `/`: o site está no domínio próprio.
 
-## Antes de publicar em www.desenhe.com.br
+## Domínio próprio (www.desenhe.com.br)
 
-Um roteiro, na ordem. O corte de DNS é o último passo porque é ele que tira o
-site antigo (Wix) do ar.
+O corte do Wix já foi feito: o DNS no registro.br aponta para o GitHub Pages,
+o domínio está salvo em Settings > Pages (sem arquivo `CNAME`, como manda a
+publicação por workflow), o HTTPS é forçado e `github.io/desenhe` redireciona
+para o domínio. O livro de visitas também está ligado (`GUESTBOOK_ENDPOINT` em
+`src/data/guestbook.ts`).
 
-1. **Conteúdo em dia.** Preços, horários e a página da Colônia de Férias (hoje
-   escondida do índice de busca, ver `noindex` em `src/pages/ColoniaDeFerias.tsx`).
-2. **Livro de visitas.** `GUESTBOOK_ENDPOINT` em `src/data/guestbook.ts` está
-   vazio: enquanto estiver assim, cada desenho fica salvo só no navegador de
-   quem desenhou e ninguém mais vê o mural do rodapé. Para ligar, siga
-   [`apps-script/README.md`](./apps-script/README.md) (uns 5 min: planilha,
-   script, colar a URL `/exec`).
-3. **Base na raiz.** Em `.github/workflows/deploy.yml`, troque
-   `BASE_PATH: /desenhe/` por `BASE_PATH: /` e faça push. Não precisa de
-   arquivo `CNAME`: com publicação por workflow, o domínio fica salvo em
-   Settings > Pages.
-4. **DNS no registro.br.** `CNAME` de `www` apontando para
-   `<usuario>.github.io` e registros `A` do apex para os IPs do GitHub Pages
-   (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153). Se os
-   nameservers do domínio ainda estiverem no Wix, é lá que a mudança precisa
-   acontecer.
-5. **Domínio e HTTPS.** Em Settings > Pages, preencha *Custom domain* com
-   `www.desenhe.com.br` e marque *Enforce HTTPS* assim que o certificado sair.
-6. **Depois do corte.** Reenviar `https://www.desenhe.com.br/sitemap.xml` no
-   Google Search Console e conferir no relatório de cobertura se as URLs
-   antigas do Wix estão sendo consolidadas nas novas.
+O que continua valendo:
+
+- Não volte o `BASE_PATH` para `/desenhe/`: quebraria todas as imagens e links.
+- Ao renomear uma página, a URL antiga entra em `LEGACY_REDIRECTS`
+  (`src/routes.tsx`) e só a nova fica no `public/sitemap.xml`.
+- No Google Search Console, acompanhe no relatório de páginas se as URLs
+  antigas do Wix aparecem como redirecionadas, e reenvie
+  `https://www.desenhe.com.br/sitemap.xml` quando entrar página nova.
 
 ## Blog
 
